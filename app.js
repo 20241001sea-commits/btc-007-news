@@ -405,7 +405,8 @@
     updateNewChip();
     updateLivePill();
     updateClock();
-  }
+      queueVisit();
+}
 
   function measureChrome() {
     const root = document.documentElement;
@@ -2425,7 +2426,8 @@
       const b = $("retry-article");
       if (b) b.addEventListener("click", () => openArticle(id, false));
     }
-  }
+      queueVisit();
+}
 
   function closeArticle(push = true) {
     state.view = "feed";
@@ -2434,7 +2436,8 @@
     if (push) syncUrl();
     showView();
     updateNewChip();
-  }
+      queueVisit();
+}
 
   function goMarkets(push = true) {
     state.view = "markets";
@@ -2443,7 +2446,8 @@
     showView();
     updateNewChip();
     maybeLoadHistory();
-  }
+      queueVisit();
+}
 
   function goFeed(push = true) {
     state.view = "feed";
@@ -2451,7 +2455,8 @@
     if (push) syncUrl();
     showView();
     updateNewChip();
-  }
+      queueVisit();
+}
 
   function setChannel(ch, push = true) {
     state.channel = ch || "all";
@@ -2465,7 +2470,8 @@
     renderTrending();
     updateFeedHeading();
     resetFeed();
-  }
+      queueVisit();
+}
 
   function setCoin(sym, push = true) {
     state.coin = sym || "";
@@ -2481,7 +2487,8 @@
     renderTrending();
     updateFeedHeading();
     resetFeed();
-  }
+      queueVisit();
+}
 
   function setQuery(q, push = true) {
     state.query = (q || "").trim();
@@ -2713,6 +2720,7 @@
     else goFeed(false);
     if (!fromPop) syncUrl(replace);
     resetFeed();
+    queueVisit();
   }
 
   function detectTheme() {
@@ -2729,6 +2737,168 @@
     return normalizeLang(navigator.language || "en") || "en";
   }
 
+
+
+  const LS_VID = "btc007_vid";
+  const SS_VISIT = "btc007_visit_session";
+  const VISIT_URL = "./.herenow/data/visit_events";
+  const VISIT_DEBOUNCE_MS = 700;
+  let visitTimer = 0;
+  let visitSig = "";
+  let visitVid = "";
+  let visitReturning = false;
+  let visitLanding = null;
+
+  function clampField(value, max) {
+    if (value == null) return "";
+    const s = String(value).trim();
+    if (!s) return "";
+    return s.length > max ? s.slice(0, max) : s;
+  }
+
+  function makeVid() {
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    let out = "";
+    for (let i = 0; i < bytes.length; i++) out += alphabet[bytes[i] & 63];
+    return out;
+  }
+
+  function initVisitId() {
+    let existing = "";
+    try { existing = localStorage.getItem(LS_VID) || ""; } catch { /* ignore */ }
+    const valid = /^[A-Za-z0-9_-]{16,20}$/.test(existing);
+    let sessionFlag = "";
+    try { sessionFlag = sessionStorage.getItem(SS_VISIT) || ""; } catch { /* ignore */ }
+    if (sessionFlag === "new" || sessionFlag === "returning") {
+      visitReturning = sessionFlag === "returning";
+      visitVid = valid ? existing : makeVid();
+    } else {
+      visitReturning = valid;
+      visitVid = valid ? existing : makeVid();
+      try { sessionStorage.setItem(SS_VISIT, visitReturning ? "returning" : "new"); } catch { /* ignore */ }
+    }
+    if (!valid) {
+      try { localStorage.setItem(LS_VID, visitVid); } catch { /* ignore */ }
+    }
+  }
+
+  function parseUaHints() {
+    const ua = navigator.userAgent || "";
+    let device = "desktop";
+    const iPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    if (/iPad/i.test(ua) || iPadOS || (/Android/i.test(ua) && !/Mobile/i.test(ua))) device = "tablet";
+    else if (/Mobi|iPhone|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua) || (/Android/i.test(ua) && /Mobile/i.test(ua))) device = "phone";
+
+    let os = "other";
+    if (/Android/i.test(ua)) os = "Android";
+    else if (/iPhone|iPad|iPod/i.test(ua) || iPadOS) os = "iOS";
+    else if (/Windows|Win64|Win32/i.test(ua)) os = "Windows";
+    else if (/CrOS/i.test(ua)) os = "Chrome OS";
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+    else if (/Linux/i.test(ua)) os = "Linux";
+
+    let browser = "other";
+    if (/MicroMessenger|WeChat|Twitter|XBOT|Telegram|Line\/|Instagram|FBAN|FBAV|FB_IAB|FBIOS|FBSS|QQ\//i.test(ua)) browser = "in-app";
+    else if (/Edg\/|EdgiOS/i.test(ua)) browser = "Edge";
+    else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+    else if (/SamsungBrowser/i.test(ua)) browser = "Samsung";
+    else if (/Firefox|FxiOS/i.test(ua)) browser = "Firefox";
+    else if (/Chrome|CriOS|Chromium/i.test(ua)) browser = "Chrome";
+    else if (/Safari/i.test(ua)) browser = "Safari";
+
+    const w = window.innerWidth || document.documentElement.clientWidth || 0;
+    let vw = "1440+";
+    if (w < 480) vw = "0-479";
+    else if (w < 768) vw = "480-767";
+    else if (w < 1024) vw = "768-1023";
+    else if (w < 1440) vw = "1024-1439";
+    return { device, os, browser, vw };
+  }
+
+  function landingUtms() {
+    if (visitLanding) return visitLanding;
+    const sp = new URLSearchParams(location.search);
+    visitLanding = {
+      utm_source: clampField(sp.get("utm_source"), 40),
+      utm_medium: clampField(sp.get("utm_medium"), 40),
+      utm_campaign: clampField(sp.get("utm_campaign"), 40)
+    };
+    return visitLanding;
+  }
+
+  function referrerHost() {
+    try {
+      if (!document.referrer) return "";
+      const ref = new URL(document.referrer);
+      if (ref.hostname && ref.hostname !== location.hostname) return clampField(ref.hostname, 80);
+    } catch { /* ignore */ }
+    return "";
+  }
+
+  function visitPayload() {
+    const hints = parseUaHints();
+    let tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { tz = ""; }
+    const utm = landingUtms();
+    const body = {
+      kind: "view",
+      path: clampField(location.pathname || "/", 80) || "/",
+      view: clampField(state.view || "feed", 16),
+      channel: clampField(state.channel || "all", 32) || "all",
+      lang: clampField(state.lang || "", 8),
+      nav_lang: clampField(navigator.language || "", 16),
+      device: hints.device,
+      os: hints.os,
+      browser: hints.browser,
+      vw: hints.vw,
+      tz: clampField(tz, 64),
+      theme: state.theme === "light" ? "light" : "dark",
+      returning: !!visitReturning,
+      vid: clampField(visitVid, 20)
+    };
+    const coin = clampField(state.coin || "", 24);
+    if (coin) body.coin = coin;
+    const article = state.view === "article" ? clampField(state.articleId || "", 80) : "";
+    if (article) body.article = article;
+    const refHost = referrerHost();
+    if (refHost) body.ref_host = refHost;
+    if (utm.utm_source) body.utm_source = utm.utm_source;
+    if (utm.utm_medium) body.utm_medium = utm.utm_medium;
+    if (utm.utm_campaign) body.utm_campaign = utm.utm_campaign;
+    return body;
+  }
+
+  function sendVisit() {
+    if (typeof navigator !== "undefined" && navigator.webdriver) return;
+    if (!visitVid) initVisitId();
+    const body = visitPayload();
+    const sig = [body.view, body.channel, body.coin || "", body.article || "", body.lang].join("|");
+    if (sig === visitSig) return;
+    visitSig = sig;
+    let key = "";
+    try { key = crypto.randomUUID(); } catch { key = `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
+    const headers = { "Content-Type": "application/json" };
+    if (key) headers["Idempotency-Key"] = key;
+    try {
+      fetch(VISIT_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+        credentials: "omit",
+        keepalive: true
+      }).catch(() => {});
+    } catch { /* ignore */ }
+  }
+
+  function queueVisit() {
+    if (visitTimer) clearTimeout(visitTimer);
+    visitTimer = setTimeout(() => {
+      visitTimer = 0;
+      sendVisit();
+    }, VISIT_DEBOUNCE_MS);
+  }
 
   window.BTC007_APP = {
     t,
@@ -2769,6 +2939,7 @@
     else if (u.view === "markets") goMarkets(false);
     else goFeed(false);
     syncUrl(true);
+    queueVisit();
     startNewsPoll();
     pollStats();
     state.statsTimer = setInterval(pollStats, STATS_MS);

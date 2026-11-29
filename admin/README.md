@@ -7,11 +7,25 @@ public news site). It is its own password-protected here.now Site.
 Owner-only traffic dashboard for the live site
 https://polite-lotus-yhf8.here.now/
 
-Data comes from here.now built-in Site analytics. This project does not
-record raw visitor IPs and must not include API keys, claim tokens, or
-the site password.
+This admin is its own password-protected here.now Site
+(https://cerulean-pocket-a988.here.now/). Never publish the `admin/`
+folder onto the public news site. `/admin` on the news site must stay 404.
 
-Publish this folder as its own here.now Site (do not publish it as part of
-the public news site). After the first publish, password-protect the whole
-Site via the metadata API. The API credential is injected server-side
-through an account variable referenced in `.herenow/proxy.json`.
+## Data sources
+
+- here.now built-in Site analytics, proxied at `/api/analytics`. This
+  provides views, visitors, the daily UTC series, paths, referrers,
+  countries, crawlers, and 404s. here.now does not provide device, OS,
+  browser, site language, or channel.
+- First-party `visit_events` Site Data on the news site (owner-only
+  read, public insert, no updates), proxied at `/api/visits`. The public
+  news site posts coarse, IP-free page views: device / OS / browser
+  enums, viewport bucket, timezone, UI language, channel, view, referrer
+  host, and optional UTM fields. Raw IP addresses and raw user-agent
+  strings are not collected or stored. An anonymous `vid` is used only
+  to count unique and returning visitors and is never shown in this UI.
+
+The API credential is injected server-side through an account variable
+referenced in `.herenow/proxy.json` (`/api/analytics` and `/api/visits`).
+This project must not include API keys, claim tokens, or the site
+password.

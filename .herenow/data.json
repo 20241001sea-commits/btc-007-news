@@ -111,6 +111,37 @@
         "delete": "owner"
       },
       "rateLimit": "3600/hour/ip"
+    },
+    "visit_events": {
+      "fields": {
+        "kind": {"type": "string", "required": true, "maxLength": 12},
+        "path": {"type": "string", "maxLength": 80},
+        "view": {"type": "string", "maxLength": 16},
+        "channel": {"type": "string", "maxLength": 32},
+        "coin": {"type": "string", "maxLength": 24},
+        "article": {"type": "string", "maxLength": 80},
+        "lang": {"type": "string", "maxLength": 8},
+        "nav_lang": {"type": "string", "maxLength": 16},
+        "ref_host": {"type": "string", "maxLength": 80},
+        "utm_source": {"type": "string", "maxLength": 40},
+        "utm_medium": {"type": "string", "maxLength": 40},
+        "utm_campaign": {"type": "string", "maxLength": 40},
+        "device": {"type": "string", "maxLength": 16},
+        "os": {"type": "string", "maxLength": 20},
+        "browser": {"type": "string", "maxLength": 24},
+        "vw": {"type": "string", "maxLength": 16},
+        "tz": {"type": "string", "maxLength": 64},
+        "theme": {"type": "string", "maxLength": 8},
+        "returning": {"type": "boolean"},
+        "vid": {"type": "string", "maxLength": 20}
+      },
+      "access": {
+        "read": "owner",
+        "insert": "public",
+        "update": "none",
+        "delete": "owner"
+      },
+      "rateLimit": "30/minute/ip"
     }
   }
 }

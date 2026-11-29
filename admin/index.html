@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,15 +8,28 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#071018" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="./styles.css?v=2df9e2b880">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("btc007-admin-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to dashboard</a>
@@ -25,7 +38,7 @@
     <div class="header-inner">
       <div class="brand-block">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="32" height="32" focusable="false">
+          <svg viewBox="0 0 32 32" width="28" height="28" focusable="false">
             <rect width="32" height="32" rx="7.2" fill="currentColor" class="mark-bg"/>
             <path fill="currentColor" class="mark-letter" d="M10.2 6.8h3.15c2.85 0 4.55 1.22 4.55 3.28 0 1.4-.78 2.42-2.12 2.9 1.55.42 2.5 1.52 2.5 3.12 0 2.28-1.85 3.62-4.95 3.62H10.2V6.8zm2.35 1.72v3.55h1.05c1.52 0 2.32-.62 2.32-1.8 0-1.14-.82-1.75-2.28-1.75h-1.09zm0 5.22v3.95h1.28c1.72 0 2.62-.7 2.62-2.0 0-1.28-.9-1.95-2.62-1.95H12.55z"/>
             <rect x="6.2" y="24.9" width="19.6" height="1.7" rx="0.85" class="mark-horizon"/>
@@ -40,19 +53,6 @@
 
       <a class="live-link" href="https://polite-lotus-yhf8.here.now/" target="_blank" rel="noopener noreferrer" data-i18n="open_site">Open live site</a>
 
-      <div class="header-actions">
-        <div class="lang-switch" role="navigation" aria-label="Language">
-          <button type="button" class="lang-btn" data-lang="zh" lang="zh-Hans" aria-pressed="true">中文</button>
-          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
-        </div>
-        <button type="button" class="icon-btn" id="theme-btn" data-i18n-aria="theme" aria-label="Toggle theme">Aa</button>
-        <button type="button" class="icon-btn" id="refresh-btn" data-i18n-aria="refresh" aria-label="Refresh">↻</button>
-      </div>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="toolbar">
       <div class="range-switch" id="range-switch" role="tablist" aria-label="Range">
         <button type="button" class="range-btn" data-range="24h" aria-pressed="false">24h</button>
         <button type="button" class="range-btn" data-range="7d" aria-pressed="false">7d</button>
@@ -60,75 +60,189 @@
         <button type="button" class="range-btn" data-range="90d" aria-pressed="false">90d</button>
         <button type="button" class="range-btn" data-range="all" aria-pressed="false" data-i18n="range_all">All</button>
       </div>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="navigation" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh" lang="zh-Hans" aria-pressed="true">中文</button>
+          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme-btn" data-i18n-aria="theme" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="3.4"/>
+            <path d="M12 2.8v2.2M12 19v2.2M4.5 12H2.3M21.7 12h-2.2M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16.8 13.6A7 7 0 0 1 10.4 4.4 7.2 7.2 0 1 0 19.2 14a6.6 6.6 0 0 1-2.4-.4z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="refresh-btn" data-i18n-aria="refresh" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>
+            <path d="M19.5 4.8v4.2h-4.2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="meta-row">
       <p class="meta-line" id="meta-line"></p>
-    </section>
+    </div>
 
     <p class="status-line" id="status-line" hidden></p>
 
-    <section class="kpis" id="kpis" aria-live="polite">
-      <article class="kpi">
-        <p class="kpi-label" data-i18n="all_time_views">All-time views</p>
-        <p class="kpi-value" id="kpi-all-time">—</p>
-      </article>
-      <article class="kpi">
-        <p class="kpi-label" data-i18n="range_views">Views in range</p>
-        <p class="kpi-value" id="kpi-range-views">—</p>
-      </article>
-      <article class="kpi">
-        <p class="kpi-label" data-i18n="range_visitors">Unique visitors</p>
-        <p class="kpi-value accent" id="kpi-range-visitors">—</p>
-      </article>
+    <section class="kpi-block" aria-live="polite">
+      <div class="kpi-group">
+        <h2 class="kpi-group-label" data-i18n="hn_group">here.now analytics</h2>
+        <div class="kpis kpis-hn">
+          <article class="kpi">
+            <p class="kpi-label" data-i18n="all_time_views">All-time views</p>
+            <p class="kpi-value" id="kpi-all-time">—</p>
+            <p class="kpi-source" data-i18n="source_hn">here.now</p>
+          </article>
+          <article class="kpi">
+            <p class="kpi-label" data-i18n="range_views">Views in range</p>
+            <p class="kpi-value" id="kpi-range-views">—</p>
+            <p class="kpi-source" data-i18n="source_hn">here.now</p>
+          </article>
+          <article class="kpi">
+            <p class="kpi-label" data-i18n="range_visitors">Unique visitors</p>
+            <p class="kpi-value" id="kpi-range-visitors">—</p>
+            <p class="kpi-source" data-i18n="source_hn">here.now</p>
+          </article>
+          <article class="kpi">
+            <p class="kpi-label" data-i18n="views_per_visitor">Views per visitor</p>
+            <p class="kpi-value" id="kpi-vpv">—</p>
+            <p class="kpi-source" data-i18n="source_hn">here.now</p>
+          </article>
+        </div>
+      </div>
+      <div class="kpi-group">
+        <h2 class="kpi-group-label" data-i18n="site_group">Site records</h2>
+        <div class="kpis kpis-site">
+          <article class="kpi kpi-site">
+            <p class="kpi-label" data-i18n="site_pageviews">Pageviews</p>
+            <p class="kpi-value accent" id="kpi-site-views">—</p>
+            <p class="kpi-source" data-i18n="source_site">Site records</p>
+          </article>
+          <article class="kpi kpi-site">
+            <p class="kpi-label" data-i18n="site_visitors">Unique visitors</p>
+            <p class="kpi-value accent" id="kpi-site-visitors">—</p>
+            <p class="kpi-source" data-i18n="source_site">Site records</p>
+          </article>
+          <article class="kpi kpi-site">
+            <p class="kpi-label" data-i18n="returning_share">Returning share</p>
+            <p class="kpi-value accent" id="kpi-returning">—</p>
+            <p class="kpi-source" data-i18n="source_site">Site records</p>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="panel chart-panel">
       <div class="panel-head">
-        <h2 data-i18n="daily_series">Daily views and visitors</h2>
-        <p class="panel-note" data-i18n="utc_note">Daily buckets are in UTC.</p>
+        <h2 id="chart-title" data-i18n="daily_series">Daily views and visitors</h2>
+        <p class="panel-note" id="chart-note" data-i18n="utc_note">Daily buckets are in UTC.</p>
       </div>
       <div class="legend">
         <span class="leg views" data-i18n="views">Views</span>
         <span class="leg visitors" data-i18n="visitors">Visitors</span>
       </div>
       <div class="chart-wrap" id="chart-wrap">
-        <svg id="chart" viewBox="0 0 800 280" role="img" aria-labelledby="chart-title"></svg>
+        <svg id="chart" viewBox="0 0 800 240" role="img" aria-labelledby="chart-title"></svg>
         <p class="chart-empty" id="chart-empty" hidden data-i18n="no_series">No daily data in this range yet.</p>
       </div>
       <div class="tooltip" id="chart-tooltip" hidden></div>
     </section>
 
-    <section class="grid">
+    <section class="breakdowns" id="breakdowns">
       <article class="panel">
-        <div class="panel-head">
-          <h2 data-i18n="top_paths">Top paths</h2>
-        </div>
-        <div class="table-wrap" id="table-paths"></div>
+        <div class="panel-head"><h2 data-i18n="channels">Channels</h2></div>
+        <div class="break-list" id="break-channels"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="site_lang">Site language</h2></div>
+        <div class="break-list" id="break-lang"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="nav_lang">Browser language</h2></div>
+        <div class="break-list" id="break-navlang"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="device">Device</h2></div>
+        <div class="break-list" id="break-device"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="os">OS</h2></div>
+        <div class="break-list" id="break-os"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="browser">Browser</h2></div>
+        <div class="break-list" id="break-browser"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="viewport">Viewport</h2></div>
+        <div class="break-list" id="break-vw"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="timezone">Timezone</h2></div>
+        <div class="break-list" id="break-tz"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="view">View</h2></div>
+        <div class="break-list" id="break-view"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2 data-i18n="top_referrers">Referrers</h2></div>
+        <div id="break-referrers"></div>
       </article>
       <article class="panel">
         <div class="panel-head">
-          <h2 data-i18n="top_referrers">Top referrers</h2>
-        </div>
-        <div class="table-wrap" id="table-referrers"></div>
-      </article>
-      <article class="panel">
-        <div class="panel-head">
-          <h2 data-i18n="top_countries">Top countries</h2>
+          <h2 data-i18n="top_countries">Countries / regions</h2>
           <p class="panel-note" data-i18n="countries_note">Coarse country codes only. No raw IPs.</p>
         </div>
-        <div class="table-wrap" id="table-countries"></div>
+        <div class="break-list" id="break-countries"></div>
       </article>
-      <article class="panel">
-        <div class="panel-head">
-          <h2 data-i18n="top_crawlers">Top crawlers</h2>
-        </div>
-        <div class="table-wrap" id="table-crawlers"></div>
+      <article class="panel" id="panel-utm" hidden>
+        <div class="panel-head"><h2 data-i18n="utm">UTM</h2></div>
+        <div id="break-utm"></div>
+      </article>
+      <article class="panel" id="panel-coins" hidden>
+        <div class="panel-head"><h2 data-i18n="coins">Coins</h2></div>
+        <div class="break-list" id="break-coins"></div>
       </article>
     </section>
 
-    <section class="panel">
+    <section class="panel recent-panel">
       <div class="panel-head">
-        <h2 data-i18n="top_404">Top 404 paths</h2>
+        <h2 data-i18n="recent">Recent visits</h2>
+        <p class="panel-note" id="recent-meta"></p>
       </div>
-      <div class="table-wrap" id="table-404"></div>
+      <div class="table-wrap" id="table-recent"></div>
+      <div class="pager" id="recent-pager" hidden>
+        <button type="button" class="pager-btn" id="recent-prev" data-i18n="prev">Previous</button>
+        <span class="pager-info" id="recent-page"></span>
+        <button type="button" class="pager-btn" id="recent-next" data-i18n="next">Next</button>
+      </div>
+    </section>
+
+    <section class="secondary">
+      <h2 class="secondary-title" data-i18n="secondary">Paths, crawlers, and 404s</h2>
+      <div class="secondary-grid">
+        <article class="panel">
+          <div class="panel-head"><h2 data-i18n="top_paths">Top paths</h2></div>
+          <div class="break-list" id="break-paths"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h2 data-i18n="top_crawlers">Crawlers</h2></div>
+          <div class="break-list" id="break-crawlers"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h2 data-i18n="top_404">Top 404s</h2></div>
+          <div class="table-wrap" id="table-404"></div>
+        </article>
+      </div>
     </section>
   </main>
 
@@ -136,7 +250,7 @@
     <p data-i18n="footer">Built-in here.now Site analytics for BTC-007 News. Raw visitor IPs are not collected or stored.</p>
   </footer>
 
-  <script src="./i18n.js"></script>
-  <script src="./app.js"></script>
+  <script src="./i18n.js?v=1ce1ce7d91"></script>
+  <script src="./app.js?v=1e756e31e8"></script>
 </body>
 </html>
