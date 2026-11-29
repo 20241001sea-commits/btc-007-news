@@ -41,26 +41,26 @@
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3efe6;
-  --bg-soft: #ece6da;
-  --surface: #fffdf8;
-  --surface-2: #f7f1e6;
-  --line: rgba(20, 32, 48, 0.08);
-  --line-strong: rgba(20, 32, 48, 0.14);
-  --text: #132033;
-  --text-dim: #3e4f61;
-  --text-faint: #5b6b7d;
-  --accent: #0f766e;
-  --accent-soft: rgba(15, 118, 110, 0.12);
-  --sand: #8a5a12;
-  --sand-soft: rgba(138, 90, 18, 0.12);
-  --up: #0c7a4a;
-  --up-soft: rgba(12, 122, 74, 0.12);
-  --down: #c05621;
-  --down-soft: rgba(192, 86, 33, 0.12);
-  --danger: #b42318;
-  --live: #0c7a4a;
-  --shadow: 0 8px 22px rgba(30, 24, 16, 0.08);
+  --bg: #f3f5f7;
+  --bg-soft: #e8ecf0;
+  --surface: #ffffff;
+  --surface-2: #f0f3f6;
+  --line: rgba(15, 23, 42, 0.10);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --text: #111827;
+  --text-dim: #3f4b59;
+  --text-faint: #6b7785;
+  --accent: #0d7377;
+  --accent-soft: rgba(13, 115, 119, 0.10);
+  --sand: #9a5410;
+  --sand-soft: rgba(15, 23, 42, 0.05);
+  --up: #067a45;
+  --up-soft: rgba(6, 122, 69, 0.10);
+  --down: #c2410c;
+  --down-soft: rgba(194, 65, 12, 0.10);
+  --danger: #b91c1c;
+  --live: #067a45;
+  --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
 }
 
 *,
@@ -4166,4 +4166,320 @@ html[data-theme="light"] .cdetail-px .price {
 }
 @media (min-width: 768px) {
   .story.is-lead .story-title { font-size: 1.36rem; }
+}
+
+
+/* ========================================================================
+   Light theme polish (local unpublished mock)
+   Cool near-white, crisp hairlines, no beige/dust/noise.
+   All selectors are html[data-theme="light"] so dark cannot regress.
+   ======================================================================== */
+
+html[data-theme="light"] body::before,
+html[data-theme="light"] body::after {
+  background: var(--bg) !important;
+  background-image: none !important;
+  animation: none !important;
+  opacity: 0 !important;
+  mix-blend-mode: normal !important;
+}
+html[data-theme="light"] body {
+  background: var(--bg);
+}
+html[data-theme="light"] {
+  background: var(--bg);
+}
+
+/* Chrome sits on the cool page; feed/surfaces are paper-white */
+html[data-theme="light"] .site-header,
+html[data-theme="light"] .ticker,
+html[data-theme="light"] .sponsor-strip,
+html[data-theme="light"] .channel-bar,
+html[data-theme="light"] .site-footer,
+html[data-theme="light"] .mobile-nav {
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme="light"] .board-main,
+html[data-theme="light"] .feed-view,
+html[data-theme="light"] .feed-col,
+html[data-theme="light"] .day-label {
+  background: var(--surface);
+}
+html[data-theme="light"] .day-label {
+  box-shadow: none;
+}
+@media (min-width: 768px) {
+  html[data-theme="light"] .channel-bar {
+    background: var(--bg);
+    border-right-color: var(--line);
+  }
+  html[data-theme="light"] .channel-pill.is-active {
+    background: var(--surface);
+    box-shadow: inset 3px 0 0 var(--accent);
+    color: var(--text);
+  }
+}
+html[data-theme="light"] .channel-pill.is-active {
+  background: var(--surface);
+  color: var(--text);
+}
+html[data-theme="light"] .channel-count {
+  color: var(--text-faint);
+}
+
+html[data-theme="light"] .rail {
+  background: var(--bg);
+  box-shadow: inset 1px 0 0 var(--line);
+}
+html[data-theme="light"] .rail-card {
+  background: transparent;
+}
+
+/* Search, langs, buttons: native to white, not leftover beige chips */
+html[data-theme="light"] .search-form input {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+  box-shadow: none;
+}
+html[data-theme="light"] .search-form input:focus {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  background: var(--surface);
+}
+html[data-theme="light"] .lang-switch,
+html[data-theme="light"] .icon-btn,
+html[data-theme="light"] .live-pill {
+  background: var(--surface);
+  border-color: var(--line);
+}
+html[data-theme="light"] .lang-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: none;
+}
+html[data-theme="light"] .brand-sub {
+  color: var(--accent);
+  text-shadow: none;
+}
+html[data-theme="light"] .brand-name {
+  color: var(--text);
+  text-shadow: none;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+}
+
+html[data-theme="light"] .sponsor-unit:hover {
+  background: var(--surface);
+}
+html[data-theme="light"] .sponsor-brand {
+  font-family: var(--font-ui);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--text);
+}
+html[data-theme="light"] .sponsor-cta {
+  color: var(--text-dim);
+  line-break: strict;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+html[data-theme="light"] .sponsor-badge {
+  background: transparent;
+  color: var(--text-faint);
+  border-color: var(--line);
+}
+
+html[data-theme="light"] .story:hover {
+  background: var(--surface-2);
+}
+html[data-theme="light"] .story-title,
+html[data-theme="light"] .story:hover .story-title {
+  font-family: var(--font-ui);
+  color: var(--text);
+  text-shadow: none;
+}
+html[data-theme="light"] .feed-heading {
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+}
+
+html[data-theme="light"] .ch-chip,
+html[data-theme="light"] .source-chip,
+html[data-theme="light"] .kind-chip {
+  background: var(--surface-2);
+  color: var(--text-dim);
+  border-color: var(--line);
+}
+html[data-theme="light"] .ch-chip[data-ch="main"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+html[data-theme="light"] .ch-chip[data-ch="tradfi"],
+html[data-theme="light"] .ch-chip[data-ch="tfmoves"] {
+  color: var(--sand);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--sand) 30%, var(--line));
+}
+
+html[data-theme="light"] .btn-primary {
+  color: #fff;
+}
+html[data-theme="light"] .text-btn,
+html[data-theme="light"] .btn {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+/* Matrix: drop milky sheen + inset glow; keep dir/lvl color role and hover motion */
+html[data-theme="light"] .mx-tile {
+  background-image: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+  text-shadow: none;
+}
+html[data-theme="light"] .mx-tile:hover,
+html[data-theme="light"] .mx-tile:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--mx-glow) 55%, transparent),
+    0 3px 8px color-mix(in srgb, var(--mx-glow) 14%, transparent);
+}
+html[data-theme="light"] .mx-tile.is-open {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 3px 8px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+html[data-theme="light"] .mx-tile[data-dir="up"][data-lvl="3"],
+html[data-theme="light"] .mx-tile[data-dir="up"][data-lvl="4"] {
+  color: #06351f;
+  text-shadow: none;
+}
+html[data-theme="light"] .mx-tile[data-dir="down"][data-lvl="3"],
+html[data-theme="light"] .mx-tile[data-dir="down"][data-lvl="4"] {
+  color: #3b1408;
+  text-shadow: none;
+}
+html[data-theme="light"] .matrix-board,
+html[data-theme="light"] .matrix-board.is-rail {
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--surface-2);
+}
+
+html[data-theme="light"] .fng-score {
+  font-family: var(--font-ui);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  text-shadow: none;
+}
+html[data-theme="light"] .cdetail-px .price {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--text);
+}
+html[data-theme="light"] .coin-panel {
+  background: var(--surface);
+  box-shadow: -16px 0 40px rgba(15, 23, 42, 0.12), inset 1px 0 0 var(--line);
+}
+html[data-theme="light"] .coin-drawer-backdrop {
+  background: rgba(15, 23, 42, 0.28);
+}
+html[data-theme="light"] .cdetail-act {
+  box-shadow: none;
+}
+
+/* Markets page + tape + movers */
+html[data-theme="light"] .markets-view,
+html[data-theme="light"] .markets-head,
+html[data-theme="light"] .markets-table-wrap {
+  background: var(--surface);
+}
+html[data-theme="light"] .markets-search input,
+html[data-theme="light"] #markets-search {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+html[data-theme="light"] .mobile-nav {
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+html[data-theme="light"] .mobile-nav-btn.is-active {
+  color: var(--accent);
+}
+
+html[data-theme="light"] .ticker-item:hover {
+  background: var(--surface);
+}
+html[data-theme="light"] .ticker-item .coin-chg.pct-up,
+html[data-theme="light"] .ticker-item .coin-chg.pct-down,
+html[data-theme="light"] .pct-up,
+html[data-theme="light"] .pct-down {
+  text-shadow: none;
+}
+
+@media (max-width: 767px) {
+  html[data-theme="light"] .channel-bar::after {
+    background: linear-gradient(90deg, transparent, var(--bg) 70%);
+  }
+  html[data-theme="light"] .channel-pill.is-active {
+    background: transparent;
+    border-bottom-color: var(--accent);
+  }
+  html[data-theme="light"] .feed-col,
+  html[data-theme="light"] .feed-view,
+  html[data-theme="light"] .board-main {
+    background: var(--surface);
+  }
+}
+
+
+/* Light matrix fills: same 4-level role, higher chroma so tiles stay crisp on white */
+html[data-theme="light"] {
+  --mx-up: #17a35a;
+  --mx-down: #e25618;
+}
+html[data-theme="light"] .mx-tile[data-dir="up"][data-lvl="1"] { background-color: color-mix(in srgb, var(--mx-up) 34%, #fff); }
+html[data-theme="light"] .mx-tile[data-dir="up"][data-lvl="2"] { background-color: color-mix(in srgb, var(--mx-up) 54%, #fff); }
+html[data-theme="light"] .mx-tile[data-dir="up"][data-lvl="3"] { background-color: color-mix(in srgb, var(--mx-up) 74%, #fff); color: #06351f; text-shadow: none; }
+html[data-theme="light"] .mx-tile[data-dir="up"][data-lvl="4"] { background-color: color-mix(in srgb, var(--mx-up) 90%, #fff); color: #06351f; text-shadow: none; }
+html[data-theme="light"] .mx-tile[data-dir="down"][data-lvl="1"] { background-color: color-mix(in srgb, var(--mx-down) 30%, #fff); }
+html[data-theme="light"] .mx-tile[data-dir="down"][data-lvl="2"] { background-color: color-mix(in srgb, var(--mx-down) 50%, #fff); }
+html[data-theme="light"] .mx-tile[data-dir="down"][data-lvl="3"] { background-color: color-mix(in srgb, var(--mx-down) 72%, #fff); color: #3b1408; text-shadow: none; }
+html[data-theme="light"] .mx-tile[data-dir="down"][data-lvl="4"] { background-color: color-mix(in srgb, var(--mx-down) 88%, #fff); color: #3b1408; text-shadow: none; }
+html[data-theme="light"] .mx-tile[data-dir="flat"] { background-color: var(--surface-2); color: var(--text-dim); }
+
+/* Markets: give stat tiles a hairline so they don't dissolve into the white stage */
+html[data-theme="light"] .stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+html[data-theme="light"] .matrix-seg button,
+html[data-theme="light"] .matrix-chk {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text-dim);
+}
+html[data-theme="light"] .matrix-seg button[aria-pressed="true"],
+html[data-theme="light"] .matrix-chk[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
+}
+html[data-theme="light"] .markets-table th {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme="light"] .markets-table td {
+  border-bottom: 1px solid var(--line);
 }
