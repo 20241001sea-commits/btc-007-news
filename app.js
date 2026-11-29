@@ -1005,7 +1005,7 @@
       const pin = showPin
         ? `<span class="pin-btn${pinned ? " is-pinned" : ""}" data-pin-ch="${esc(p.key)}" role="button" tabindex="0" aria-pressed="${pinned}" aria-label="${esc(t(pinned ? "unpin_item" : "pin_item", { s: p.label }))}">${pinIcon()}</span>`
         : "";
-      return `<button type="button" class="channel-pill${active ? " is-active" : ""}${pinned ? " is-pinned" : ""}" role="tab" aria-selected="${active}" data-ch="${esc(p.key)}">${esc(p.label)}${count}${pin}</button>`;
+      return `<button type="button" class="channel-pill${active ? " is-active" : ""}${pinned ? " is-pinned" : ""}" role="tab" aria-selected="${active}" data-ch="${esc(p.key)}"><span class="channel-name">${esc(p.label)}</span>${count}${pin}</button>`;
     }).join("");
   }
 
@@ -1016,6 +1016,24 @@
     else if (state.coin) el.textContent = t("filter_stories", { s: state.coin });
     else if (state.channel && state.channel !== "all") el.textContent = channelLabel(state.channel);
     else el.textContent = t("feed_title");
+    const today = $("feed-today");
+    if (!today) return;
+    let count = null;
+    if (state.stats) {
+      if (state.channel && state.channel !== "all") {
+        const ch = state.stats.channels && state.stats.channels[state.channel];
+        count = ch ? ch.today : null;
+      } else {
+        count = state.stats.total_today;
+      }
+    }
+    if (count == null) {
+      today.hidden = true;
+      today.textContent = "";
+    } else {
+      today.hidden = false;
+      today.textContent = t("today") + " · " + count;
+    }
   }
 
   function digestPoints(item) {
@@ -1024,32 +1042,44 @@
     return d.points.map((p) => pickText(p) || "").filter(Boolean);
   }
 
-  function storyCard(it) {
+  function splitCardTitle(title) {
+    const raw = String(title || "").replace(/\s+$/u, "");
+    if (!raw) return { head: "", rest: "" };
+    const blocks = raw.split(/\n\n+/);
+    if (blocks.length > 1) {
+      return { head: blocks[0].trim(), rest: blocks.slice(1).join("\n\n").trim() };
+    }
+    return { head: raw, rest: "" };
+  }
+
+  function storyCard(it, isLead) {
     const id = itemId(it);
     const ts = Number(it.published_ts) || 0;
     const { time, zone } = formatCardTime(ts);
     const rel = relativeTime(ts);
     const ch = (it.channels && it.channels[0]) || "";
     const title = pickText(it.i18n) || "";
+    const { head, rest } = splitCardTitle(title);
     const coins = (it.coins || []).filter((c) => c && c.symbol);
     const points = digestPoints(it).slice(0, 2);
     const note = it.data && it.data.note ? String(it.data.note) : "";
     const pct = it.data && typeof it.data.pct === "number" ? it.data.pct : null;
     const images = (it.images || []).map(safeHttpUrl).filter(Boolean).slice(0, 1);
-    let cls = "";
+    let cls = isLead ? " is-lead" : "";
     if (it._isNew && !reducedMotion()) {
-      cls = " is-new";
+      cls += " is-new";
       if (typeof pct === "number") cls += pct >= 0 ? " is-new-up" : " is-new-down";
     }
     return `<button type="button" class="story${cls}" data-id="${esc(id)}">
-      <div class="story-time"><span>${esc(time)} <span class="rel">${esc(zone)}</span></span><span class="rel">${esc(rel)}</span></div>
-      <div class="story-meta">
+      <div class="story-time"><span class="story-clock">${esc(time)}</span><span class="rel">${esc(rel)}</span></div>
+      <h3 class="story-title">${esc(head)}</h3>
+      ${[ch, it.source, pct != null].some(Boolean) ? `<div class="story-meta">
         ${ch ? `<span class="ch-chip" data-ch="${esc(ch)}">${esc(channelLabel(ch))}</span>` : ""}
         ${it.source ? `<span class="source-chip">${esc(sourceLabel(it.source))}</span>` : ""}
         ${pct != null ? `<span class="${pctClass(pct)}">${esc(formatPct(pct))}</span>` : ""}
-      </div>
-      <h3 class="story-title">${esc(title)}</h3>
-      <div>
+      </div>` : ""}
+      <div class="story-body">
+        ${rest ? `<p class="story-lead">${esc(rest)}</p>` : ""}
         ${note ? `<p class="story-note">${esc(note)}</p>` : ""}
         ${points.length ? `<ul class="story-digest">${points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
         ${coins.length ? `<div class="coin-row">${coins.map((c) => `<span class="coin-tag" data-coin="${esc(c.symbol)}">${esc(c.symbol)}</span>`).join("")}</div>` : ""}
@@ -1087,10 +1117,15 @@
       current.items.push(it);
     }
 
-    root.innerHTML = groups.map((g) => `<section class="day-group">
-      <h2 class="day-label">${esc(dayLabel(g.ts, g.items.length))}</h2>
-      ${g.items.map(storyCard).join("")}
-    </section>`).join("");
+    const todayKey = zonedDayKey(Date.now());
+    root.innerHTML = groups.map((g, gi) => {
+      const isToday = zonedDayKey(g.ts) === todayKey;
+      const hideLabel = gi === 0 && isToday;
+      return `<section class="day-group${hideLabel ? " is-today" : ""}">
+      ${hideLabel ? "" : `<h2 class="day-label">${esc(dayLabel(g.ts, g.items.length))}</h2>`}
+      ${g.items.map((it, i) => storyCard(it, gi === 0 && i === 0)).join("")}
+    </section>`;
+    }).join("");
 
     for (const id of ids) {
       const it = state.items.get(id);
@@ -1107,6 +1142,7 @@
       if (!res.ok) return;
       state.stats = await res.json();
       renderChannels();
+      updateFeedHeading();
       renderTrending();
     } catch { /* ignore */ }
   }
