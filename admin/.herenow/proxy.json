@@ -1,0 +1,13 @@
+{
+  "proxies": {
+    "/api/analytics": {
+      "upstream": "https://here.now/api/v1/publishes/polite-lotus-yhf8/analytics",
+      "method": "GET",
+      "headers": {
+        "Authorization": "Bearer ${BTC007_NEWS_ANALYTICS_KEY}",
+        "Accept": "application/json"
+      },
+      "rateLimit": "300/hour/ip"
+    }
+  }
+}

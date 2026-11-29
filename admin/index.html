@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BTC-007 News 后台</title>
+  <meta name="description" content="BTC-007 News private analytics. 站点浏览后台。">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#071018" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="./favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" focusable="false">
+            <rect width="32" height="32" rx="7.2" fill="currentColor" class="mark-bg"/>
+            <path fill="currentColor" class="mark-letter" d="M10.2 6.8h3.15c2.85 0 4.55 1.22 4.55 3.28 0 1.4-.78 2.42-2.12 2.9 1.55.42 2.5 1.52 2.5 3.12 0 2.28-1.85 3.62-4.95 3.62H10.2V6.8zm2.35 1.72v3.55h1.05c1.52 0 2.32-.62 2.32-1.8 0-1.14-.82-1.75-2.28-1.75h-1.09zm0 5.22v3.95h1.28c1.72 0 2.62-.7 2.62-2.0 0-1.28-.9-1.95-2.62-1.95H12.55z"/>
+            <rect x="6.2" y="24.9" width="19.6" height="1.7" rx="0.85" class="mark-horizon"/>
+            <rect x="9.2" y="27.15" width="13.6" height="1.05" rx="0.52" class="mark-sand"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <p class="brand-name">BTC-007 News</p>
+          <p class="brand-sub" data-i18n="subtitle">Private analytics</p>
+        </div>
+      </div>
+
+      <a class="live-link" href="https://polite-lotus-yhf8.here.now/" target="_blank" rel="noopener noreferrer" data-i18n="open_site">Open live site</a>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="navigation" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh" lang="zh-Hans" aria-pressed="true">中文</button>
+          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="icon-btn" id="theme-btn" data-i18n-aria="theme" aria-label="Toggle theme">Aa</button>
+        <button type="button" class="icon-btn" id="refresh-btn" data-i18n-aria="refresh" aria-label="Refresh">↻</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="toolbar">
+      <div class="range-switch" id="range-switch" role="tablist" aria-label="Range">
+        <button type="button" class="range-btn" data-range="24h" aria-pressed="false">24h</button>
+        <button type="button" class="range-btn" data-range="7d" aria-pressed="false">7d</button>
+        <button type="button" class="range-btn is-active" data-range="30d" aria-pressed="true">30d</button>
+        <button type="button" class="range-btn" data-range="90d" aria-pressed="false">90d</button>
+        <button type="button" class="range-btn" data-range="all" aria-pressed="false" data-i18n="range_all">All</button>
+      </div>
+      <p class="meta-line" id="meta-line"></p>
+    </section>
+
+    <p class="status-line" id="status-line" hidden></p>
+
+    <section class="kpis" id="kpis" aria-live="polite">
+      <article class="kpi">
+        <p class="kpi-label" data-i18n="all_time_views">All-time views</p>
+        <p class="kpi-value" id="kpi-all-time">—</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label" data-i18n="range_views">Views in range</p>
+        <p class="kpi-value" id="kpi-range-views">—</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label" data-i18n="range_visitors">Unique visitors</p>
+        <p class="kpi-value accent" id="kpi-range-visitors">—</p>
+      </article>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <h2 data-i18n="daily_series">Daily views and visitors</h2>
+        <p class="panel-note" data-i18n="utc_note">Daily buckets are in UTC.</p>
+      </div>
+      <div class="legend">
+        <span class="leg views" data-i18n="views">Views</span>
+        <span class="leg visitors" data-i18n="visitors">Visitors</span>
+      </div>
+      <div class="chart-wrap" id="chart-wrap">
+        <svg id="chart" viewBox="0 0 800 280" role="img" aria-labelledby="chart-title"></svg>
+        <p class="chart-empty" id="chart-empty" hidden data-i18n="no_series">No daily data in this range yet.</p>
+      </div>
+      <div class="tooltip" id="chart-tooltip" hidden></div>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="top_paths">Top paths</h2>
+        </div>
+        <div class="table-wrap" id="table-paths"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="top_referrers">Top referrers</h2>
+        </div>
+        <div class="table-wrap" id="table-referrers"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="top_countries">Top countries</h2>
+          <p class="panel-note" data-i18n="countries_note">Coarse country codes only. No raw IPs.</p>
+        </div>
+        <div class="table-wrap" id="table-countries"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="top_crawlers">Top crawlers</h2>
+        </div>
+        <div class="table-wrap" id="table-crawlers"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="top_404">Top 404 paths</h2>
+      </div>
+      <div class="table-wrap" id="table-404"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Built-in here.now Site analytics for BTC-007 News. Raw visitor IPs are not collected or stored.</p>
+  </footer>
+
+  <script src="./i18n.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
