@@ -210,7 +210,7 @@
     if (state.visitsStatus !== "ok" && !rows.length) {
       $("kpi-site-views").textContent = formatInt(0);
       $("kpi-site-visitors").textContent = formatInt(0);
-      $("kpi-returning").textContent = "—";
+      $("kpi-returning").textContent = t("empty");
       return;
     }
     const vids = new Map();
@@ -224,7 +224,7 @@
     const returning = [...vids.values()].filter(Boolean).length;
     $("kpi-site-views").textContent = formatInt(rows.length);
     $("kpi-site-visitors").textContent = formatInt(unique);
-    $("kpi-returning").textContent = unique ? formatPct((returning / unique) * 100) : "—";
+    $("kpi-returning").textContent = unique ? formatPct((returning / unique) * 100) : t("empty");
   }
 
   function countBy(rows, getter) {
@@ -297,6 +297,14 @@
     const rows = visitsInRange();
     const emptySite = state.visitsStatus === "error" ? t("visits_error") : (t("recent_empty"));
     const useEmpty = !rows.length;
+    const emptyEl = $("site-empty");
+    if (emptyEl) {
+      emptyEl.hidden = !useEmpty;
+      emptyEl.textContent = emptySite;
+    }
+    document.querySelectorAll('[data-src="site"]').forEach((el) => {
+      el.hidden = useEmpty;
+    });
 
     renderBars($("break-channels"), useEmpty ? [] : collapseOthers(countBy(rows, (r) => r.channel || "all"), 12), {
       labelOf: (k) => channelLabel(k || "all"),
