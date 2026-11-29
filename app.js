@@ -986,6 +986,32 @@
   }
 
 
+
+  function channelIcon(key) {
+    const svg = (inner) => `<svg class="channel-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    const icons = {
+      all: '<rect x="2.2" y="2.2" width="5" height="5" rx="0.9"/><rect x="8.8" y="2.2" width="5" height="5" rx="0.9"/><rect x="2.2" y="8.8" width="5" height="5" rx="0.9"/><rect x="8.8" y="8.8" width="5" height="5" rx="0.9"/>',
+      main: '<rect x="3" y="2.4" width="10" height="11.2" rx="1.1"/><path d="M5.4 5.5h5.2M5.4 8h5.2M5.4 10.5h3.2"/>',
+      alpha: '<path d="M8 2.2v3M8 10.8v3M2.2 8h3M10.8 8h3"/><circle cx="8" cy="8" r="1.7"/>',
+      "kol-trading": '<circle cx="5.8" cy="5.2" r="2"/><path d="M2.3 13c.4-2.5 1.8-3.7 3.5-3.7s3.1 1.2 3.5 3.7"/><path d="M10.3 5.3h3.5M12.2 3.5l2.1 1.8-2.1 1.8"/>',
+      "trader-leaderboard": '<path d="M5.2 2.8h5.6v3.3c0 1.85-1.25 3.1-2.8 3.1S5.2 7.95 5.2 6.1z"/><path d="M5.2 4.2H3.5V5.7c0 1 .8 1.8 2 1.8"/><path d="M10.8 4.2h1.7V5.7c0 1-.8 1.8-2 1.8"/><path d="M8 9.3v1.7M6.3 13h3.4M6.8 11h2.4"/>',
+      "paper-leaderboard": '<path d="M4.3 2.5h5.3L12 5.1v8.4H4.3z"/><path d="M9.5 2.5V5h2.5"/><path d="M6 8.2h4M6 10.6h2.6"/>',
+      tradfi: '<path d="M3 13h10M8 2.8L3.4 7.2h9.2L8 2.8z"/><path d="M4.3 7.2V13M11.7 7.2V13M6.6 9.3v3.7M9.4 9.3v3.7"/>',
+      binance: '<path d="M3.6 7h2.6l5.2-3.1v8.2L6.2 9H3.6z"/><path d="M6.3 9.4c.45 1 .45 2.05 0 3"/>',
+      korea: '<circle cx="8" cy="8" r="5.1"/><circle cx="8" cy="8" r="2.15"/><path d="M8 8l3.4-2.5"/>',
+      pricechange: '<path d="M2.4 11.3l3.5-3.6 2.4 2 4.7-5.2"/><path d="M9.7 4.5h3.6v3.5"/>',
+      oi: '<path d="M5 3.2v9.6M3.8 6.2h2.4v4.2H3.8z"/><path d="M11 3.2v9.6M9.8 5h2.4v5.2H9.8z"/>',
+      major: '<path d="M2.2 12.2 5.1 6.2 7.4 9.6 10.2 3.4 13.8 12.2"/>',
+      tier2: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.4"/><path d="M5.5 6.05c0-.95.95-1.55 2.3-1.55 1.3 0 2.3.55 2.3 1.5 0 1.15-.9 1.6-2.2 2.2L5.5 10.9h4.7"/>',
+      tier3: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.4"/><path d="M5.6 5.15h3.8c.15 1.05-.55 1.7-1.7 1.9 1.25.15 2.05.9 2.05 2.05 0 1.2-1.1 1.9-2.6 1.9H5.6"/>',
+      cz: '<circle cx="5.1" cy="5.2" r="2"/><path d="M1.7 13c.35-2.35 1.65-3.55 3.4-3.55 1.75 0 3.05 1.2 3.4 3.55"/><circle cx="10.9" cy="5.2" r="2"/><path d="M7.5 13c.35-2.35 1.65-3.55 3.4-3.55 1.75 0 3.05 1.2 3.4 3.55"/>',
+      earn: '<path d="M4.4 11.6L11.6 4.4"/><circle cx="5.5" cy="5.5" r="1.7"/><circle cx="10.5" cy="10.5" r="1.7"/>',
+      hl: '<path d="M2.2 8.4c1.5-2.1 2.8-2.1 4.3 0s2.8 2.1 4.3 0 2.8-2.1 4.3 0"/><path d="M2.2 11.6c1.5-2.1 2.8-2.1 4.3 0s2.8 2.1 4.3 0 2.8-2.1 4.3 0"/>',
+      tfmoves: '<path d="M2.4 12.4h11.2"/><path d="M3.3 12.4V8.1h2.2v4.3M6.9 12.4V4.3h2.2v8.1M10.5 12.4V6.8h2.2v5.6"/>'
+    };
+    return svg(icons[key] || icons.all);
+  }
+
   function renderChannels() {
     const scroller = $("channel-scroller");
     const counts = (state.stats && state.stats.channels) || {};
@@ -1005,7 +1031,7 @@
       const pin = showPin
         ? `<span class="pin-btn${pinned ? " is-pinned" : ""}" data-pin-ch="${esc(p.key)}" role="button" tabindex="0" aria-pressed="${pinned}" aria-label="${esc(t(pinned ? "unpin_item" : "pin_item", { s: p.label }))}">${pinIcon()}</span>`
         : "";
-      return `<button type="button" class="channel-pill${active ? " is-active" : ""}${pinned ? " is-pinned" : ""}" role="tab" aria-selected="${active}" data-ch="${esc(p.key)}"><span class="channel-name">${esc(p.label)}</span>${count}${pin}</button>`;
+      return `<button type="button" class="channel-pill${active ? " is-active" : ""}${pinned ? " is-pinned" : ""}" role="tab" aria-selected="${active}" data-ch="${esc(p.key)}">${channelIcon(p.key)}<span class="channel-name">${esc(p.label)}</span>${count}${pin}</button>`;
     }).join("");
   }
 

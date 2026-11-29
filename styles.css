@@ -3477,7 +3477,7 @@ html[data-theme="light"] .cdetail-px .price {
 :root {
   --header-h: 48px;
   --ticker-h: 26px;
-  --index-w: 224px;
+  --index-w: 244px;
   --rail: 336px;
   --sponsor-h: auto;
 }
@@ -3675,7 +3675,7 @@ html[data-theme="light"] .sponsor-brand {
 }
 
 @media (min-width: 768px) {
-  :root { --pad: 14px; --rail: 336px; --index-w: 216px; }
+  :root { --pad: 14px; --rail: 336px; --index-w: 236px; }
   #main.board {
     grid-template-columns: var(--index-w) minmax(0, 1fr) var(--rail);
     grid-template-rows: minmax(0, 1fr);
@@ -3718,12 +3718,12 @@ html[data-theme="light"] .sponsor-brand {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
     height: auto;
     min-height: 32px;
     margin: 0;
-    padding: 5px 10px 5px 14px;
+    padding: 5px 8px 5px 10px;
     border: 0;
     border-radius: 0;
     border-left: 2px solid transparent;
@@ -3754,7 +3754,7 @@ html[data-theme="light"] .sponsor-brand {
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: clip;
     text-align: left;
   }
   .channel-count {
@@ -3776,10 +3776,10 @@ html[data-theme="light"] .sponsor-brand {
 }
 
 @media (min-width: 1024px) {
-  :root { --index-w: 224px; --rail: 340px; }
+  :root { --index-w: 244px; --rail: 340px; }
 }
 @media (min-width: 1440px) {
-  :root { --index-w: 236px; --rail: 360px; --pad: 16px; }
+  :root { --index-w: 256px; --rail: 360px; --pad: 16px; }
 }
 
 /* ---------- Feed: kicker + lead + time-spine stream ---------- */
@@ -4482,4 +4482,37 @@ html[data-theme="light"] .markets-table th {
 }
 html[data-theme="light"] .markets-table td {
   border-bottom: 1px solid var(--line);
+}
+
+
+/* ========================================================================
+   Channel icons (local unpublished mock)
+   Stroke glyphs in the index. Dark chrome/tokens otherwise unchanged.
+   ======================================================================== */
+.channel-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: block;
+  color: var(--text-faint);
+  opacity: 0.9;
+}
+.channel-pill:hover .channel-icon {
+  color: inherit;
+  opacity: 1;
+}
+.channel-pill.is-active .channel-icon {
+  color: var(--accent);
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .channel-icon {
+    width: 14px;
+    height: 14px;
+  }
+  .channel-pill,
+  .channel-pill.is-pinned {
+    gap: 4px;
+  }
 }
