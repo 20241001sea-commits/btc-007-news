@@ -16,6 +16,9 @@
   const HOME_CANONICAL = "https://polite-lotus-yhf8.here.now/";
   const NEWS_LIMIT = 40;
   const POLL_MS = 1000;
+  const TRADFI_FEED = "./.herenow/data/tradfi_feed?limit=5";
+  const TRADFI_POLL_MS = 4000;
+  const TRADFI_TAPE = ["XAUUSDT", "XAGUSDT", "CLUSDT", "NVDAUSDT", "TSLAUSDT", "AAPLUSDT"];
   const STATS_MS = 20000;
   const FAIL_LIMIT = 3;
   const BACKFILL_PAGES = 4;
@@ -73,7 +76,8 @@
     bootstrapped: false,
     suppressUrl: false,
     articleCache: null,
-    pins: { channels: [], coins: [] }
+    pins: { channels: [], coins: [] },
+    tradfi: { snap: null, timer: null, ok: false }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -393,6 +397,7 @@
     updateFeedHeading();
     renderFeed();
     renderMarketBits({ force: true });
+    renderTradfiTicker();
     if (state.view === "markets") renderMarketsView();
     if (state.coinDrawer) {
       const rec = state.market.bySym.get(state.coinDrawer);
@@ -413,11 +418,12 @@
     const h = $("site-header");
     const c = $("channel-bar");
     const tk = $("ticker");
+    const tf = $("tradfi-ticker");
     const ft = document.querySelector(".site-footer");
     if (h) root.style.setProperty("--header-h", `${h.offsetHeight}px`);
     const ch = c && !c.hidden ? c.offsetHeight : 0;
     root.style.setProperty("--channels-h", `${ch}px`);
-    const th = tk && !tk.hidden ? tk.offsetHeight : 0;
+    const th = (tk && !tk.hidden ? tk.offsetHeight : 0) + (tf && !tf.hidden ? tf.offsetHeight : 0);
     root.style.setProperty("--ticker-h", `${th}px`);
     if (ft) root.style.setProperty("--footer-h", `${ft.offsetHeight}px`);
     syncMatrixTip();
@@ -2283,6 +2289,7 @@
     }
     if (f) tiles.push(`<div class="stat-tile"><div class="k">${esc(t("fear_greed"))}</div><div class="v">${esc(f.score)} · ${esc(fngLabel(f.label))}</div></div>`);
     stats.innerHTML = tiles.join("");
+    renderTradfiBlock();
 
     const rows = marketRowsFiltered();
     const wrap = $("markets-table-wrap");
@@ -2628,6 +2635,13 @@
       const coin = e.target.closest("[data-coin]");
       if (coin) setCoin(coin.getAttribute("data-coin"));
     });
+    const tradfiTicker = $("tradfi-ticker");
+    if (tradfiTicker) {
+      tradfiTicker.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tradfi-sym]");
+        if (btn) goTradfiSymbol(btn.getAttribute("data-tradfi-sym"));
+      });
+    }
     $("load-more").addEventListener("click", loadMore);
     $("new-chip").addEventListener("click", flushQueue);
     $("article-back").addEventListener("click", () => closeArticle(true));
@@ -2973,6 +2987,187 @@
     lang: () => state.lang
   };
 
+
+  function tradfiName(row) {
+    if (!row) return "";
+    return state.lang === "zh" ? (row.name_zh || row.name_en || "") : (row.name_en || row.name_zh || "");
+  }
+
+  function tradfiSessionLabel(code) {
+    if (!code) return "—";
+    const key = "tradfi_sess_" + code;
+    const label = t(key);
+    return label === key ? code : label;
+  }
+
+  function formatFunding(rate) {
+    if (rate == null || Number.isNaN(Number(rate))) return "—";
+    const pct = Number(rate) * 100;
+    const abs = Math.abs(pct);
+    const digits = abs !== 0 && abs < 0.001 ? 4 : 4;
+    const s = pct.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    return `${pct > 0 ? "+" : ""}${s}%`;
+  }
+
+  function fundingCountdown(ms) {
+    if (!ms) return "";
+    const delta = Number(ms) - Date.now();
+    if (!Number.isFinite(delta)) return "";
+    if (delta <= 0) return "";
+    const totalMin = Math.round(delta / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    const span = h > 0 ? `${h}h ${m}m` : `${m}m`;
+    return t("tradfi_funding_in", { t: span });
+  }
+
+  function binanceFuturesUrl(symbol) {
+    const loc = state.lang === "zh" ? "zh-CN" : "en";
+    return `https://www.binance.com/${loc}/futures/${encodeURIComponent(symbol)}`;
+  }
+
+  function tradfiMatchesQuery(row, q) {
+    if (!q) return true;
+    const blob = [row.symbol, row.base, row.name_en, row.name_zh].join(" ").toLowerCase();
+    return blob.includes(q);
+  }
+
+  function tradfiRowsFiltered() {
+    const snap = state.tradfi.snap;
+    const rows = snap && Array.isArray(snap.rows) ? snap.rows : [];
+    const q = (state.marketsQuery || "").trim().toLowerCase();
+    return rows.filter((r) => r && r.symbol && r.last != null && tradfiMatchesQuery(r, q));
+  }
+
+  function parseTradfiFeed(data) {
+    if (data && data.ok === true && Array.isArray(data.rows)) return data;
+    const records = data && Array.isArray(data.records) ? data.records : [];
+    for (const rec of records) {
+      const payload = rec && rec.data;
+      if (!payload) continue;
+      if (payload.key && payload.key !== "tradfi") continue;
+      const snap = payload.snap;
+      if (snap && snap.ok === true && Array.isArray(snap.rows)) return snap;
+    }
+    return null;
+  }
+
+  async function fetchTradfiSnapshot() {
+    try {
+      const joiner = TRADFI_FEED.includes("?") ? "&" : "?";
+      const res = await fetch(`${TRADFI_FEED}${joiner}t=${Date.now()}`, { cache: "no-cache" });
+      if (!res.ok) throw new Error("http");
+      const snap = parseTradfiFeed(await res.json());
+      if (!snap) throw new Error("shape");
+      state.tradfi.snap = snap;
+      state.tradfi.ok = true;
+    } catch {
+      state.tradfi.ok = false;
+    }
+    renderTradfiTicker();
+    if (state.view === "markets") renderTradfiBlock();
+    measureChrome();
+  }
+
+  function startTradfi() {
+    fetchTradfiSnapshot();
+    if (state.tradfi.timer) return;
+    state.tradfi.timer = setInterval(() => {
+      if (document.hidden) return;
+      fetchTradfiSnapshot();
+    }, TRADFI_POLL_MS);
+  }
+
+  function renderTradfiTicker() {
+    const bar = $("tradfi-ticker");
+    const track = $("tradfi-ticker-track");
+    if (!bar || !track) return;
+    const snap = state.tradfi.snap;
+    const by = new Map((snap && snap.rows ? snap.rows : []).map((r) => [r.symbol, r]));
+    const rows = TRADFI_TAPE.map((s) => by.get(s)).filter((r) => r && r.last != null);
+    if (!rows.length) {
+      bar.hidden = true;
+      measureChrome();
+      return;
+    }
+    bar.hidden = false;
+    track.innerHTML = rows.map((r) => {
+      const label = tradfiName(r) || r.base;
+      return `<button type="button" class="ticker-item" data-tradfi-sym="${esc(r.symbol)}">
+        <span class="coin-sym">${esc(label)}</span>
+        <span class="coin-price">${esc(formatPrice(r.last))}</span>
+        <span class="coin-chg ${pctClass(r.change_24h)}">${esc(formatPct(r.change_24h))}</span>
+      </button>`;
+    }).join("");
+    measureChrome();
+  }
+
+  function renderTradfiGroup(title, rows) {
+    if (!rows.length) return "";
+    const head = `<div class="tradfi-table-wrap"><table class="tradfi-table">
+      <thead><tr>
+        <th>${esc(t("tradfi_symbol"))}</th>
+        <th class="num">${esc(t("price"))}</th>
+        <th class="num">${esc(t("chg_24h"))}</th>
+        <th class="num col-vol">${esc(t("volume"))}</th>
+        <th class="col-sess">${esc(t("tradfi_session"))}</th>
+        <th class="num col-fund">${esc(t("tradfi_funding"))}</th>
+      </tr></thead><tbody>`;
+    const body = rows.map((r) => {
+      const sess = r.session || "";
+      const wait = fundingCountdown(r.next_funding_ms);
+      const fund = `${formatFunding(r.funding)}${wait ? ` <span class="fund-wait">${esc(wait)}</span>` : ""}`;
+      return `<tr data-tradfi-sym="${esc(r.symbol)}">
+        <td><div class="tradfi-pair"><a href="${esc(binanceFuturesUrl(r.symbol))}" target="_blank" rel="noopener noreferrer">${esc(r.base || r.symbol)}</a><span class="name">${esc(tradfiName(r))}</span></div></td>
+        <td class="num coin-price">${esc(formatPrice(r.last))}</td>
+        <td class="num coin-chg ${pctClass(r.change_24h)}">${esc(formatPct(r.change_24h))}</td>
+        <td class="num col-vol">${esc(compactUsd(r.quote_volume_24h))}</td>
+        <td class="col-sess">${sess ? `<span class="sess-chip" data-sess="${esc(sess)}">${esc(tradfiSessionLabel(sess))}</span>` : "—"}${wait || (r.funding != null) ? `<div class="tradfi-fund fund-mobile">${fund}</div>` : ""}</td>
+        <td class="num tradfi-fund col-fund">${fund}</td>
+      </tr>`;
+    }).join("");
+    return `<div class="tradfi-group"><h3>${esc(title)}</h3>${head}${body}</tbody></table></div></div>`;
+  }
+
+  function renderTradfiBlock() {
+    const el = $("tradfi-block");
+    if (!el) return;
+    const snap = state.tradfi.snap;
+    const rows = tradfiRowsFiltered();
+    const sub = state.lang === "zh" ? t("tradfi_title_zh") : t("tradfi_title_zh");
+    const titleMain = t("tradfi_title");
+    const titleSub = titleMain === sub ? "" : `<span class="tradfi-title-sub">${esc(sub)}</span>`;
+    const updated = snap && snap.checked_ms
+      ? `<span class="tradfi-updated">${esc(t("tradfi_updated", { t: formatClock(snap.checked_ms) }))}</span>`
+      : "";
+    const head = `<div class="tradfi-head"><h2 id="tradfi-heading">${esc(titleMain)}${titleSub}</h2>${updated}</div>`;
+    let body;
+    if (!snap || !state.tradfi.ok && !(snap && snap.rows && snap.rows.length)) {
+      body = `<p class="tradfi-empty">${esc(t("tradfi_empty"))}</p>`;
+    } else if (!rows.length) {
+      body = `<p class="tradfi-empty">${esc(t("tradfi_empty"))}</p>`;
+    } else {
+      const comm = rows.filter((r) => r.group === "commodity");
+      const us = rows.filter((r) => r.group === "us");
+      body = renderTradfiGroup(t("tradfi_group_commodity"), comm) + renderTradfiGroup(t("tradfi_group_us"), us);
+    }
+    const note = `<p class="tradfi-note">${esc(t("tradfi_disclaimer"))}</p>`;
+    el.innerHTML = head + note + body;
+  }
+
+  function goTradfiSymbol(symbol) {
+    if (!symbol) return;
+    if (state.view !== "markets") goMarkets(true);
+    requestAnimationFrame(() => {
+      const row = document.querySelector(`#tradfi-block tr[data-tradfi-sym="${CSS.escape(symbol)}"]`);
+      if (row) {
+        row.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+        row.classList.add("is-flash");
+        setTimeout(() => row.classList.remove("is-flash"), 1200);
+      }
+    });
+  }
+
   function init() {
     applyTheme(detectTheme(), false);
     loadMatrixPrefs();
@@ -3006,6 +3201,7 @@
     pollStats();
     state.statsTimer = setInterval(pollStats, STATS_MS);
     startMarket();
+    startTradfi();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

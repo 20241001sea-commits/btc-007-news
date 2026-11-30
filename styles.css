@@ -4624,3 +4624,217 @@ html[data-theme="light"] {
     padding: 2px;
   }
 }
+
+/* TradFi perps — original board section, not copied from eqn.news
+   ------------------------------------------------------------------ */
+.tradfi-ticker {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  min-height: 30px;
+  background: color-mix(in srgb, var(--surface) 88%, var(--accent-soft));
+  border-bottom: 1px solid var(--line);
+}
+.tradfi-ticker-label {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px 0 14px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tradfi-ticker .ticker-track { flex: 1; min-width: 0; }
+.tradfi-ticker .ticker-item { padding: 5px 14px; cursor: pointer; }
+.tradfi-ticker .ticker-item .coin-sym { font-weight: 700; }
+
+.tradfi-block {
+  margin: 0 0 16px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.tradfi-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+.tradfi-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.2;
+}
+.tradfi-head h2 .tradfi-title-sub {
+  margin-left: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.tradfi-updated {
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.tradfi-group { margin: 0 0 12px; }
+.tradfi-group:last-of-type { margin-bottom: 8px; }
+.tradfi-group h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.tradfi-table-wrap { overflow-x: auto; }
+.tradfi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tradfi-table th {
+  text-align: left;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 4px 8px 6px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tradfi-table th.num, .tradfi-table td.num { text-align: right; }
+.tradfi-table th.col-sess, .tradfi-table td.col-sess { min-width: 4.2rem; padding-left: 14px; }
+.tradfi-table th.col-fund, .tradfi-table td.col-fund { min-width: 8.5rem; }
+.tradfi-fund.fund-mobile { display: none; }
+.tradfi-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  vertical-align: middle;
+}
+.tradfi-table tbody tr:last-child td { border-bottom: 0; }
+.tradfi-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+.tradfi-table tbody tr:hover td { background: var(--surface-2); }
+.tradfi-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 7.5rem;
+}
+.tradfi-pair a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.tradfi-pair a:hover { color: var(--accent); }
+.tradfi-pair .name {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  font-weight: 500;
+}
+.tradfi-table .coin-price { font-weight: 600; color: var(--text); }
+.tradfi-table .coin-chg { font-weight: 700; }
+.tradfi-fund {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.tradfi-fund .fund-wait { color: var(--text-faint); }
+.sess-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  background: var(--surface-2);
+  color: var(--text-dim);
+}
+.sess-chip[data-sess="REGULAR"] {
+  background: var(--up-soft);
+  color: var(--up);
+}
+.sess-chip[data-sess="PRE_MARKET"],
+.sess-chip[data-sess="AFTER_MARKET"] {
+  background: var(--sand-soft);
+  color: var(--sand);
+}
+.sess-chip[data-sess="OVERNIGHT"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.sess-chip[data-sess="NO_TRADING"] {
+  background: var(--surface-2);
+  color: var(--text-faint);
+}
+.tradfi-note {
+  margin: 0 0 12px;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--text-faint);
+  max-width: 62rem;
+}
+.tradfi-empty {
+  margin: 0;
+  padding: 12px 2px;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+.markets-chapter {
+  margin: 4px 0 8px;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@media (max-width: 720px) {
+  .tradfi-block { padding: 12px 10px 10px; margin-bottom: 12px; }
+  .tradfi-head h2 { font-size: 1.05rem; }
+  .tradfi-table .col-vol,
+  .tradfi-table .col-fund { display: none; }
+  .tradfi-fund.fund-mobile {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.62rem;
+    color: var(--text-faint);
+    font-weight: 500;
+    white-space: normal;
+    line-height: 1.3;
+    max-width: 5.6rem;
+  }
+  .tradfi-ticker-label { padding: 0 8px 0 10px; font-size: 0.58rem; }
+  .tradfi-ticker .ticker-item { padding: 5px 10px; }
+}
+
+html[data-theme="light"] .tradfi-ticker {
+  background: color-mix(in srgb, var(--surface) 80%, var(--accent-soft));
+}
+html[data-theme="light"] .tradfi-block {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+}
+
+.tradfi-table tbody tr.is-flash td { background: var(--accent-soft); }

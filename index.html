@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://eqn.news" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap">
-  <link rel="stylesheet" href="./styles.css?v=e1b4d02981">
+  <link rel="stylesheet" href="./styles.css?v=7091342e20">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to stories</a>
@@ -98,6 +98,10 @@
 
   <div class="ticker" id="ticker" role="region" data-i18n-aria="market_tape" aria-label="Market tape">
     <div class="ticker-track" id="ticker-track"></div>
+  </div>
+  <div class="tradfi-ticker" id="tradfi-ticker" hidden role="region" data-i18n-aria="tradfi_tape" aria-label="TradFi perps tape">
+    <span class="tradfi-ticker-label" data-i18n="tradfi_short">TradFi</span>
+    <div class="ticker-track" id="tradfi-ticker-track"></div>
   </div>
 
   <div class="sponsor-strip" id="sponsor-strip">
@@ -167,6 +171,8 @@
         </label>
       </header>
       <div id="markets-stats" class="markets-stats"></div>
+      <section class="tradfi-block" id="tradfi-block" aria-labelledby="tradfi-heading"></section>
+      <h2 class="markets-chapter" data-i18n="markets_crypto">Crypto</h2>
       <div class="matrix-block" id="markets-matrix-block">
         <div class="matrix-toolbar" id="markets-matrix-tools"></div>
         <div class="matrix-board" id="markets-matrix" role="img" data-i18n-aria="matrix"></div>
@@ -254,10 +260,10 @@
   <noscript>
     <p class="noscript">BTC-007 News needs JavaScript to load live headlines and market data.</p>
   </noscript>
-  <script src="./i18n.js?v=b7a3ae06e7" defer></script>
+  <script src="./i18n.js?v=f3df4ab964" defer></script>
   <script src="./kol.js?v=28eb34912c" defer></script>
   <script src="./traders.js?v=ee190d2a49" defer></script>
   <script src="./paper.js?v=9512992acd" defer></script>
-  <script src="./app.js?v=396c59cc3b" defer></script>
+  <script src="./app.js?v=5bde002c60" defer></script>
 </body>
 </html>
