@@ -2660,6 +2660,48 @@
     resetFeed();
   }
 
+  // Desktop/pointer: dwell-hover activates a channel the same way a click does.
+  // 110ms is short enough to feel instant, long enough to ignore a sweep across the list.
+  // Hover updates the URL with replaceState so Back does not walk every hovered channel;
+  // a click still uses pushState. Touch/phone is tap only. Selection sticks when the
+  // pointer leaves the menu.
+  const CHANNEL_HOVER_DWELL_MS = 110;
+  let channelHoverTimer = 0;
+  let channelHoverKey = "";
+
+  function canHoverSelectChannel(pointerType) {
+    if (pointerType && pointerType !== "mouse" && pointerType !== "pen") return false;
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }
+
+  function cancelChannelHoverSelect() {
+    if (channelHoverTimer) {
+      clearTimeout(channelHoverTimer);
+      channelHoverTimer = 0;
+    }
+    channelHoverKey = "";
+  }
+
+  function scheduleChannelHoverSelect(ch) {
+    if (!ch) return;
+    if (ch === state.channel) {
+      cancelChannelHoverSelect();
+      return;
+    }
+    if (channelHoverKey === ch && channelHoverTimer) return;
+    cancelChannelHoverSelect();
+    channelHoverKey = ch;
+    channelHoverTimer = setTimeout(() => {
+      channelHoverTimer = 0;
+      const key = channelHoverKey;
+      channelHoverKey = "";
+      if (key && key !== state.channel) {
+        setChannel(key, false);
+        syncUrl(true);
+      }
+    }, CHANNEL_HOVER_DWELL_MS);
+  }
+
   function bindEvents() {
     $("theme-toggle").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
     $("lang-switch").addEventListener("click", (e) => {
@@ -2673,12 +2715,34 @@
       if (pin) {
         e.preventDefault();
         e.stopPropagation();
+        cancelChannelHoverSelect();
         togglePin("channels", pin.getAttribute("data-pin-ch"));
         return;
       }
       const btn = e.target.closest("[data-ch]");
-      if (btn) setChannel(btn.getAttribute("data-ch"));
+      if (btn) {
+        cancelChannelHoverSelect();
+        setChannel(btn.getAttribute("data-ch"));
+      }
     });
+    $("channel-scroller").addEventListener("pointerover", (e) => {
+      if (!canHoverSelectChannel(e.pointerType)) return;
+      const btn = e.target.closest(".channel-pill[data-ch]");
+      if (!btn || !$("channel-scroller").contains(btn)) return;
+      const from = e.relatedTarget;
+      if (from && btn.contains(from)) return;
+      scheduleChannelHoverSelect(btn.getAttribute("data-ch"));
+    });
+    $("channel-scroller").addEventListener("pointerout", (e) => {
+      const btn = e.target.closest(".channel-pill[data-ch]");
+      if (!btn) return;
+      const to = e.relatedTarget;
+      if (to && btn.contains(to)) return;
+      if (channelHoverKey && channelHoverKey === btn.getAttribute("data-ch")) {
+        cancelChannelHoverSelect();
+      }
+    });
+    $("channel-scroller").addEventListener("pointercancel", () => cancelChannelHoverSelect());
     $("channel-scroller").addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       const pin = e.target.closest("[data-pin-ch]");
