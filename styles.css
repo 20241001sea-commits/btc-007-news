@@ -4516,3 +4516,111 @@ html[data-theme="light"] .markets-table td {
     gap: 4px;
   }
 }
+
+
+/* ========================================================================
+   Channel icon colors (local unpublished mock)
+   Distinct inks + a soft 20px tinted well. Glyphs unchanged.
+   Avoids feed/matrix up-green (#067a45) and down-orange (#c2410c).
+   ======================================================================== */
+
+:root {
+  /* Dark navy: lifted, still jewel — not neon candy */
+  --ch-all: #4fd6cf;
+  --ch-main: #8bacff;
+  --ch-alpha: #c792ff;
+  --ch-kol-trading: #f472c0;
+  --ch-trader-leaderboard: #f0c44a;
+  --ch-paper-leaderboard: #5ec8e4;
+  --ch-tradfi: #9b8cff;
+  --ch-binance: #f09a38;
+  --ch-korea: #6ee8f2;
+  --ch-pricechange: #6cb4ff;
+  --ch-oi: #b4a4ff;
+  --ch-major: #ff7aa8;
+  --ch-tier2: #3ee0b8;
+  --ch-tier3: #7eafff;
+  --ch-cz: #f0809c;
+  --ch-earn: #edd56a;
+  --ch-hl: #48c4f0;
+  --ch-tfmoves: #8aaddc;
+  --ch-well: 20%;
+  --ch-well-hover: 28%;
+  --ch-well-active: 32%;
+}
+
+html[data-theme="light"] {
+  /* Cool near-white: mid-saturated inks, clearly colored, not gray */
+  --ch-all: #0c8a8f;
+  --ch-main: #2c5ee8;
+  --ch-alpha: #9b3ae8;
+  --ch-kol-trading: #c0268a;
+  --ch-trader-leaderboard: #c99200;
+  --ch-paper-leaderboard: #0e7a9c;
+  --ch-tradfi: #4338ca;
+  --ch-binance: #c25e00;
+  --ch-korea: #0e8fb8;
+  --ch-pricechange: #1873c9;
+  --ch-oi: #5b45d0;
+  --ch-major: #d12b6a;
+  --ch-tier2: #0b9b7a;
+  --ch-tier3: #3b82f6;
+  --ch-cz: #b03a5c;
+  --ch-earn: #a88900;
+  --ch-hl: #0284c7;
+  --ch-tfmoves: #2d6aad;
+  --ch-well: 14%;
+  --ch-well-hover: 20%;
+  --ch-well-active: 24%;
+}
+
+.channel-pill[data-ch="all"] { --ch-icon: var(--ch-all); }
+.channel-pill[data-ch="main"] { --ch-icon: var(--ch-main); }
+.channel-pill[data-ch="alpha"] { --ch-icon: var(--ch-alpha); }
+.channel-pill[data-ch="kol-trading"] { --ch-icon: var(--ch-kol-trading); }
+.channel-pill[data-ch="trader-leaderboard"] { --ch-icon: var(--ch-trader-leaderboard); }
+.channel-pill[data-ch="paper-leaderboard"] { --ch-icon: var(--ch-paper-leaderboard); }
+.channel-pill[data-ch="tradfi"] { --ch-icon: var(--ch-tradfi); }
+.channel-pill[data-ch="binance"] { --ch-icon: var(--ch-binance); }
+.channel-pill[data-ch="korea"] { --ch-icon: var(--ch-korea); }
+.channel-pill[data-ch="pricechange"] { --ch-icon: var(--ch-pricechange); }
+.channel-pill[data-ch="oi"] { --ch-icon: var(--ch-oi); }
+.channel-pill[data-ch="major"] { --ch-icon: var(--ch-major); }
+.channel-pill[data-ch="tier2"] { --ch-icon: var(--ch-tier2); }
+.channel-pill[data-ch="tier3"] { --ch-icon: var(--ch-tier3); }
+.channel-pill[data-ch="cz"] { --ch-icon: var(--ch-cz); }
+.channel-pill[data-ch="earn"] { --ch-icon: var(--ch-earn); }
+.channel-pill[data-ch="hl"] { --ch-icon: var(--ch-hl); }
+.channel-pill[data-ch="tfmoves"] { --ch-icon: var(--ch-tfmoves); }
+
+.channel-icon {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  color: var(--ch-icon, var(--text-faint));
+  opacity: 1;
+  background: color-mix(in srgb, currentColor var(--ch-well, 16%), transparent);
+}
+
+/* Override earlier hover/active monochrome rules (same specificity, later wins). */
+.channel-pill:hover .channel-icon {
+  color: var(--ch-icon, currentColor);
+  opacity: 1;
+  background: color-mix(in srgb, currentColor var(--ch-well-hover, 22%), transparent);
+}
+
+.channel-pill.is-active .channel-icon {
+  color: var(--ch-icon, var(--accent));
+  opacity: 1;
+  background: color-mix(in srgb, currentColor var(--ch-well-active, 26%), transparent);
+}
+
+@media (max-width: 767px) {
+  .channel-icon {
+    width: 18px;
+    height: 18px;
+    padding: 2px;
+  }
+}
