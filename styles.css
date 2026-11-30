@@ -4838,3 +4838,172 @@ html[data-theme="light"] .tradfi-block {
 }
 
 .tradfi-table tbody tr.is-flash td { background: var(--accent-soft); }
+
+
+/* ========================================================================
+   Channel index motion
+   Quiet news-desk motion: short color/transform on hover, a teal
+   indicator that eases to the active row, a count tick when the
+   figure actually changes. Keeps existing inks, wells, typography,
+   and does not use feed up-green / down-orange on the menu.
+   ======================================================================== */
+
+:root {
+  --ch-ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --ch-dur: 180ms;
+  --ch-dur-bar: 220ms;
+}
+
+.channel-scroller {
+  position: relative;
+}
+
+.channel-pill {
+  transition:
+    color var(--ch-dur) var(--ch-ease),
+    background-color var(--ch-dur) var(--ch-ease),
+    border-color var(--ch-dur) var(--ch-ease),
+    box-shadow var(--ch-dur) var(--ch-ease);
+}
+
+.channel-icon {
+  transform-origin: center center;
+  transition:
+    color var(--ch-dur) var(--ch-ease),
+    background-color var(--ch-dur) var(--ch-ease),
+    transform var(--ch-dur) var(--ch-ease);
+}
+
+.channel-name {
+  transition: color var(--ch-dur) var(--ch-ease);
+}
+
+.channel-count {
+  transition: color var(--ch-dur) var(--ch-ease);
+}
+
+/* Hover: the well lifts slightly and deepens; the label only changes color
+   so long names cannot clip from a translate. */
+.channel-pill:hover .channel-icon,
+.channel-pill:focus-visible .channel-icon {
+  transform: scale(1.12);
+}
+
+.channel-pill.is-active .channel-icon {
+  transform: scale(1.04);
+}
+
+.channel-pill.is-active:hover .channel-icon,
+.channel-pill.is-active:focus-visible .channel-icon {
+  transform: scale(1.08);
+}
+
+/* Sliding teal rail / underline. Replaces the static inset bar and
+   bottom border so the mark can travel when the active channel changes. */
+.channel-indicator {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--accent);
+  border-radius: 0 1px 1px 0;
+  opacity: 1;
+  transition:
+    top var(--ch-dur-bar) var(--ch-ease),
+    left var(--ch-dur-bar) var(--ch-ease),
+    width var(--ch-dur-bar) var(--ch-ease),
+    height var(--ch-dur-bar) var(--ch-ease),
+    opacity 160ms var(--ch-ease);
+}
+
+.channel-indicator.is-hidden {
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .channel-indicator {
+    width: 3px;
+    left: 0;
+    border-radius: 0 1px 1px 0;
+  }
+
+  .channel-pill.is-active,
+  html[data-theme="light"] .channel-pill.is-active {
+    box-shadow: none;
+    border-left-color: transparent;
+  }
+
+  .channel-pill:hover,
+  .channel-pill:focus-visible {
+    border-left-color: transparent;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Lighter phone treatment: smaller well scale, 2px underline that
+     eases sideways. Do not change chip height or 14px glyphs. */
+  .channel-pill:hover,
+  .channel-pill:focus-visible {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+  }
+
+  .channel-pill:hover .channel-icon,
+  .channel-pill:focus-visible .channel-icon,
+  .channel-pill.is-active .channel-icon {
+    transform: scale(1.08);
+  }
+
+  .channel-pill.is-active:hover .channel-icon,
+  .channel-pill.is-active:focus-visible .channel-icon {
+    transform: scale(1.08);
+  }
+
+  .channel-indicator {
+    height: 2px;
+    border-radius: 1px 1px 0 0;
+  }
+
+  .channel-pill,
+  .channel-pill.is-pinned,
+  .channel-pill:hover,
+  .channel-pill.is-active,
+  html[data-theme="light"] .channel-pill.is-active {
+    border-bottom-color: transparent;
+  }
+}
+
+@keyframes channel-count-tick {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.channel-count.is-ticking {
+  display: inline-block;
+  animation: channel-count-tick 280ms var(--ch-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel-pill,
+  .channel-icon,
+  .channel-name,
+  .channel-count,
+  .channel-indicator {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .channel-pill:hover .channel-icon,
+  .channel-pill:focus-visible .channel-icon,
+  .channel-pill.is-active .channel-icon,
+  .channel-pill.is-active:hover .channel-icon,
+  .channel-pill.is-active:focus-visible .channel-icon,
+  .channel-count.is-ticking {
+    transform: none !important;
+    animation: none !important;
+  }
+}

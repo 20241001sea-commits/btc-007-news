@@ -1020,6 +1020,13 @@
 
   function renderChannels() {
     const scroller = $("channel-scroller");
+    const prevCounts = {};
+    const prevIndicator = snapshotChannelIndicator(scroller);
+    scroller.querySelectorAll(".channel-pill").forEach((btn) => {
+      const key = btn.getAttribute("data-ch");
+      const countEl = btn.querySelector(".channel-count");
+      if (key && countEl) prevCounts[key] = countEl.textContent;
+    });
     const counts = (state.stats && state.stats.channels) || {};
     const allCount = state.stats ? state.stats.total_today : null;
     const pinnedKeys = (state.pins.channels || []).filter((k) => CHANNEL_MAP[k]);
@@ -1039,6 +1046,84 @@
         : "";
       return `<button type="button" class="channel-pill${active ? " is-active" : ""}${pinned ? " is-pinned" : ""}" role="tab" aria-selected="${active}" data-ch="${esc(p.key)}">${channelIcon(p.key)}<span class="channel-name">${esc(p.label)}</span>${count}${pin}</button>`;
     }).join("");
+    tickChannelCounts(scroller, prevCounts);
+    syncChannelIndicator(scroller, prevIndicator);
+  }
+
+  function snapshotChannelIndicator(scroller) {
+    if (!scroller) return null;
+    const ind = scroller.querySelector(".channel-indicator");
+    if (!ind) return null;
+    return {
+      top: ind.style.top,
+      left: ind.style.left,
+      width: ind.style.width,
+      height: ind.style.height
+    };
+  }
+
+  function tickChannelCounts(scroller, prevCounts) {
+    if (!scroller || !prevCounts) return;
+    scroller.querySelectorAll(".channel-pill").forEach((btn) => {
+      const key = btn.getAttribute("data-ch");
+      const countEl = btn.querySelector(".channel-count");
+      if (!countEl || prevCounts[key] == null) return;
+      if (countEl.textContent !== String(prevCounts[key])) {
+        countEl.classList.add("is-ticking");
+        countEl.addEventListener("animationend", () => {
+          countEl.classList.remove("is-ticking");
+        }, { once: true });
+      }
+    });
+  }
+
+  function syncChannelIndicator(scroller, prev) {
+    if (!scroller) return;
+    let ind = scroller.querySelector(".channel-indicator");
+    if (!ind) {
+      ind = document.createElement("span");
+      ind.className = "channel-indicator";
+      ind.setAttribute("aria-hidden", "true");
+      scroller.insertBefore(ind, scroller.firstChild);
+    }
+    const active = scroller.querySelector(".channel-pill.is-active");
+    if (!active) {
+      ind.classList.add("is-hidden");
+      return;
+    }
+    ind.classList.remove("is-hidden");
+    const vertical = window.matchMedia("(min-width: 768px)").matches;
+    const next = vertical
+      ? {
+          top: active.offsetTop + "px",
+          height: active.offsetHeight + "px",
+          left: "0px",
+          width: "3px"
+        }
+      : {
+          top: Math.max(0, scroller.clientHeight - 2) + "px",
+          height: "2px",
+          left: active.offsetLeft + "px",
+          width: active.offsetWidth + "px"
+        };
+    const canAnimate = !!(prev && (prev.top || prev.left) && prev.width && prev.height);
+    ind.style.transition = "none";
+    if (canAnimate) {
+      ind.style.top = prev.top;
+      ind.style.left = prev.left;
+      ind.style.width = prev.width;
+      ind.style.height = prev.height;
+      void ind.offsetWidth;
+      ind.style.transition = "";
+    }
+    ind.style.top = next.top;
+    ind.style.left = next.left;
+    ind.style.width = next.width;
+    ind.style.height = next.height;
+    if (!canAnimate) {
+      void ind.offsetWidth;
+      ind.style.transition = "";
+    }
   }
 
   function updateFeedHeading() {
@@ -3197,6 +3282,10 @@
     else goFeed(false);
     syncUrl(true);
     queueVisit();
+    window.addEventListener("resize", () => {
+      const bar = $("channel-scroller");
+      if (bar) syncChannelIndicator(bar, null);
+    });
     startNewsPoll();
     pollStats();
     state.statsTimer = setInterval(pollStats, STATS_MS);
