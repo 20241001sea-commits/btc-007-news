@@ -665,6 +665,7 @@
     });
     if (isMarkets) renderMarketsView();
     syncKol();
+    if (window.BTC007_BRIEFING) window.BTC007_BRIEFING.sync();
     measureChrome();
     if (!isArticle) applyHomeShareMeta();
   }
@@ -760,6 +761,16 @@
 
   function isPaperChannel() {
     return state.channel === PAPER_CHANNEL;
+  }
+
+  function isHomeBriefing() {
+    return state.view === "feed"
+      && (!state.channel || state.channel === "all")
+      && !state.query
+      && !state.coin
+      && !isKolChannel()
+      && !isTraderChannel()
+      && !isPaperChannel();
   }
 
   function syncKol() {
@@ -1189,14 +1200,21 @@
   }
 
   function updateFeedHeading() {
+    if (window.BTC007_BRIEFING) window.BTC007_BRIEFING.sync();
     const el = $("feed-heading");
     if (!el) return;
     if (state.query) el.textContent = t("search") + " · " + state.query;
     else if (state.coin) el.textContent = t("filter_stories", { s: state.coin });
     else if (state.channel && state.channel !== "all") el.textContent = channelLabel(state.channel);
+    else if (isHomeBriefing()) el.textContent = t("brief_title");
     else el.textContent = t("feed_title");
     const today = $("feed-today");
     if (!today) return;
+    if (isHomeBriefing()) {
+      today.hidden = true;
+      today.textContent = "";
+      return;
+    }
     let count = null;
     if (state.stats) {
       if (state.channel && state.channel !== "all") {
@@ -1268,6 +1286,8 @@
   }
 
   function renderFeed() {
+    if (window.BTC007_BRIEFING) window.BTC007_BRIEFING.sync();
+    if (isHomeBriefing()) return;
     const root = $("feed");
     const ids = state.order;
     if (!ids.length) {
@@ -3508,6 +3528,12 @@
     applyLang(state.lang, true);
     detectViewerTimeZone();
     bindEvents();
+    if (window.BTC007_BRIEFING) {
+      window.BTC007_BRIEFING.attach({
+        t, state, pickText, itemId, formatCardTime, relativeTime,
+        channelLabel, sourceLabel, esc, openArticle, measureChrome
+      });
+    }
     observeMatrix($("rail-matrix"), () => layoutMatrix($("rail-matrix"), { top: 30, compact: true }));
     observeMatrix($("markets-matrix"), () => {
       if (state.view === "markets") layoutMatrix($("markets-matrix"), { top: state.matrix.top, compact: false });
