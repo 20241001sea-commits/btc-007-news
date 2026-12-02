@@ -1,8 +1,10 @@
 {
   "name": "BTC-007 News",
   "short_name": "BTC-007",
-  "description": "Live market briefings / 实时快讯与行情",
+  "description": "BTC-007 News — 实时快讯与行情 / live crypto and market briefings.",
   "start_url": "./",
+  "id": "/",
+  "lang": "zh-Hans",
   "display": "standalone",
   "background_color": "#071018",
   "theme_color": "#071018",

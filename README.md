@@ -29,3 +29,12 @@ A channel for already-geocoded public events (not a map of this site’s headlin
 
 The compact 推广 row (Derouter, GMGN, Binance) records clicks in the Site Data collection `ad_clicks`. Each browser keeps one record per ad and PATCHes it on later clicks, so this does not create a new record for every click. Counts are shown only on the password-protected admin site. Records do not store IP addresses, user-agent strings, or visitor ids. `/admin` on this public site must stay 404.
 
+## Search discovery
+
+Public discovery files (do not add the password-protected admin site here):
+
+- https://polite-lotus-yhf8.here.now/robots.txt
+- https://polite-lotus-yhf8.here.now/sitemap.xml
+- https://polite-lotus-yhf8.here.now/llms.txt
+
+Language is switched in the UI or with `?lang=` on the same URL. Live headlines are loaded in the browser; the homepage HTML includes titles, descriptions, and structured data for crawlers.

@@ -1,2 +1,5 @@
+# BTC-007 News — https://polite-lotus-yhf8.here.now/
 User-agent: *
 Allow: /
+
+Sitemap: https://polite-lotus-yhf8.here.now/sitemap.xml

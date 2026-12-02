@@ -1,0 +1,48 @@
+# BTC-007 News
+
+> Live crypto and market briefings. Automatically collected, independently designed.
+> 实时加密与市场快讯与行情。内容自动采集，界面独立设计。
+
+- Live site: https://polite-lotus-yhf8.here.now/
+- Official account: https://x.com/bitxsea
+- Languages: Chinese (zh), English (en), Korean (ko), Turkish (tr), and Russian (ru). Language is switched in the page UI or with the `?lang=` query (zh, en, ko, tr, ru) and is also remembered in the browser. These are views of the same URL, not separate static sites.
+- Headlines and market data come in part from the Equation News public API (https://eqn.news/). The interface is independently designed by BTC-007 News.
+- Content is automatically collected and translated, and is not investment advice.
+
+## Pages
+
+- [Home / live feed](https://polite-lotus-yhf8.here.now/): live briefings and channel index
+- [Markets](https://polite-lotus-yhf8.here.now/?view=markets): crypto market matrix and tape, plus a curated Binance TradFi perps block
+
+Channel views use the `?ch=` query on the same site:
+
+- [方程式新闻 / Headlines](https://polite-lotus-yhf8.here.now/?ch=main)
+- [币安 Alpha / Binance Alpha](https://polite-lotus-yhf8.here.now/?ch=alpha)
+- [KOL带单 / KOL Trades](https://polite-lotus-yhf8.here.now/?ch=kol-trading)
+- [Hype 交易员盈利TOP10 / Hype Top 10 Traders by PnL](https://polite-lotus-yhf8.here.now/?ch=trader-leaderboard)
+- [Paper 交易员盈利TOP10 / Paper Top 10 Traders by PnL](https://polite-lotus-yhf8.here.now/?ch=paper-leaderboard)
+- [财经 / TradFi](https://polite-lotus-yhf8.here.now/?ch=tradfi)
+- [币安公告 / Binance](https://polite-lotus-yhf8.here.now/?ch=binance)
+- [韩所监控 / Korean Exchanges](https://polite-lotus-yhf8.here.now/?ch=korea)
+- [价格异动 / Price Moves](https://polite-lotus-yhf8.here.now/?ch=pricechange)
+- [OI价格异动 / OI & Price](https://polite-lotus-yhf8.here.now/?ch=oi)
+- [大幅波动 / Big Moves](https://polite-lotus-yhf8.here.now/?ch=major)
+- [二线上新 / Tier-2 Listings](https://polite-lotus-yhf8.here.now/?ch=tier2)
+- [三线上新 / Tier-3 Listings](https://polite-lotus-yhf8.here.now/?ch=tier3)
+- [CZ&何一 / CZ & Yi He](https://polite-lotus-yhf8.here.now/?ch=cz)
+- [理财提醒 / Earn Alerts](https://polite-lotus-yhf8.here.now/?ch=earn)
+- [Hyperliquid](https://polite-lotus-yhf8.here.now/?ch=hl)
+- [美股重大行情 / US Stock Moves](https://polite-lotus-yhf8.here.now/?ch=tfmoves)
+
+Story pages use `?id=` (and `#/n/{id}`) and load the current headline from the live news API. They are not separate static HTML files. Headline search uses `?q=`.
+
+## Discovery
+
+- Sitemap: https://polite-lotus-yhf8.here.now/sitemap.xml
+- robots.txt: https://polite-lotus-yhf8.here.now/robots.txt
+
+## Notes
+
+- This is a public here.now site. Live headlines, prices, and trader boards are rendered in the browser from public APIs and Site Data; they are not fully present in the raw HTML.
+- Sponsored placements on the site include Derouter, GMGN, and Binance.
+- Paper is a real-money, on-chain perpetual exchange (exchange.papertrade.xyz), not a simulated paper-trading game.

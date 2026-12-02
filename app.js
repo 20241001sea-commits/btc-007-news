@@ -26,6 +26,7 @@
   const STABLES = new Set(["USDT", "USDC", "FDUSD", "DAI", "TUSD", "USDE", "USDP", "PYUSD", "BUSD", "USD1", "USD"]);
   const LANGS = ["zh", "en", "ko", "tr", "ru"];
   const LANG_LOCALE = { zh: "zh-Hans", en: "en", ko: "ko", tr: "tr", ru: "ru" };
+  const OG_LOCALE = { zh: "zh_CN", en: "en_US", ko: "ko_KR", tr: "tr_TR", ru: "ru_RU" };
   const HK_TZ = "Asia/Hong_Kong";
   const KOL_CHANNEL = "kol-trading";
   const TRADER_CHANNEL = "trader-leaderboard";
@@ -410,6 +411,7 @@
     updateNewChip();
     updateLivePill();
     updateClock();
+    if (!(state.view === "article" && state.articleCache)) applyHomeShareMeta();
       queueVisit();
 }
 
@@ -552,15 +554,74 @@
   }
 
   function applyHomeShareMeta() {
-    document.title = SITE_TITLE;
-    setMeta('meta[property="og:title"]', "content", SITE_TITLE);
-    setMeta('meta[name="twitter:title"]', "content", SITE_TITLE);
-    setMeta('meta[name="description"]', "content", HOME_DESC);
-    setMeta('meta[property="og:description"]', "content", HOME_OG_DESC);
-    setMeta('meta[name="twitter:description"]', "content", HOME_OG_DESC);
-    setMeta('link[rel="canonical"]', "href", HOME_CANONICAL);
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) ogUrl.setAttribute("content", HOME_CANONICAL);
+    setJsonLd("jsonld-article", null);
+    const title = t("meta_title") || SITE_TITLE;
+    const desc = t("meta_description") || HOME_DESC;
+    const og = t("og_description") || HOME_OG_DESC;
+    let pageTitle = title;
+    if (state.view === "markets") pageTitle = `${t("markets_title")} · ${SITE_TITLE}`;
+    else if (state.query) pageTitle = `${t("search")} · ${state.query} · ${SITE_TITLE}`;
+    else if (state.coin) pageTitle = `${state.coin} · ${SITE_TITLE}`;
+    else if (state.channel && state.channel !== "all") pageTitle = `${channelLabel(state.channel)} · ${SITE_TITLE}`;
+    document.title = pageTitle;
+    setMeta('meta[property="og:title"]', "content", pageTitle);
+    setMeta('meta[name="twitter:title"]', "content", pageTitle);
+    setMeta('meta[name="description"]', "content", desc);
+    setMeta('meta[property="og:description"]', "content", og);
+    setMeta('meta[name="twitter:description"]', "content", og);
+    setMeta('meta[property="og:locale"]', "content", OG_LOCALE[state.lang] || "zh_CN");
+    const canonical = homeCanonical();
+    setMeta('link[rel="canonical"]', "href", canonical);
+    ensureOgUrl().setAttribute("content", canonical);
+  }
+
+  function homeCanonical() {
+    const u = new URL(HOME_CANONICAL);
+    if (state.view === "markets") u.searchParams.set("view", "markets");
+    else if (state.channel && state.channel !== "all") u.searchParams.set("ch", state.channel);
+    return u.toString();
+  }
+
+  function setJsonLd(id, data) {
+    let el = document.getElementById(id);
+    if (!data) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("script");
+      el.type = "application/ld+json";
+      el.id = id;
+      document.head.appendChild(el);
+    }
+    el.textContent = JSON.stringify(data).replace(/</g, "\\u003c");
+  }
+
+  function applyStoryJsonLd(it, url) {
+    const title = it ? pickText(it.i18n) : "";
+    const ts = it ? Number(it.published_ts) || 0 : 0;
+    if (!it || !title || !ts || !url) {
+      setJsonLd("jsonld-article", null);
+      return;
+    }
+    const obj = {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: title,
+      datePublished: new Date(ts).toISOString(),
+      mainEntityOfPage: url,
+      url,
+      isPartOf: { "@id": `${HOME_CANONICAL}#website` },
+      publisher: { "@id": `${HOME_CANONICAL}#organization` },
+      inLanguage: LANG_LOCALE[state.lang] || state.lang
+    };
+    const desc = storyShareText(it);
+    if (desc) obj.description = desc;
+    const sourceUrl = safeHttpUrl(it.url);
+    if (sourceUrl) obj.isBasedOn = sourceUrl;
+    const images = (it.images || []).map(safeHttpUrl).filter(Boolean);
+    if (images.length) obj.image = images;
+    setJsonLd("jsonld-article", obj);
   }
 
   function storyShareText(it) {
@@ -586,6 +647,7 @@
       setMeta('link[rel="canonical"]', "href", url);
       ensureOgUrl().setAttribute("content", url);
     }
+    setMeta('meta[property="og:locale"]', "content", OG_LOCALE[state.lang] || "zh_CN");
   }
 
     function showView() {
@@ -2490,7 +2552,9 @@
     const note = it.data && it.data.note ? String(it.data.note) : "";
     const body = it.body ? String(it.body) : "";
     const ch = (it.channels || [])[0] || "";
-    applyStoryShareMeta(title, articleShareUrl(itemId(it)), storyShareText(it));
+    const shareUrl = articleShareUrl(itemId(it));
+    applyStoryShareMeta(title, shareUrl, storyShareText(it));
+    applyStoryJsonLd(it, shareUrl);
     const related = (data.related && Array.isArray(data.related.items)) ? data.related.items : [];
     const latest = Array.isArray(data.channel_latest) ? data.channel_latest : [];
     const prevId = data.prev_id;
@@ -2528,7 +2592,6 @@
       </div>
     `;
 
-    const shareUrl = articleShareUrl(itemId(it));
     const shareBtn = $("share-btn");
     const copyBtn = $("copy-btn");
     if (shareBtn) {
@@ -2546,7 +2609,8 @@
         const localTitle = pickText(it.i18n, lang) || title;
         const h = $("article").querySelector("h1");
         if (h) h.textContent = localTitle;
-        applyStoryShareMeta(localTitle, articleShareUrl(itemId(it)), storyShareText(it));
+        applyStoryShareMeta(localTitle, shareUrl, storyShareText(it));
+        applyStoryJsonLd(it, shareUrl);
         $("article").querySelectorAll(".story-lang").forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
       });
     });
@@ -2562,7 +2626,9 @@
     box.innerHTML = `<p class="feed-status">${esc(t("loading"))}</p>`;
     const cached = state.items.get(String(id));
     if (cached) {
-      applyStoryShareMeta(pickText(cached.i18n), articleShareUrl(id), storyShareText(cached));
+      const cachedUrl = articleShareUrl(id);
+      applyStoryShareMeta(pickText(cached.i18n), cachedUrl, storyShareText(cached));
+      applyStoryJsonLd(cached, cachedUrl);
     }
     scrollView(0, false);
     try {
@@ -2570,6 +2636,7 @@
       if (res.status === 404) {
         box.innerHTML = `<div class="empty"><h2>${esc(t("not_found"))}</h2></div>`;
         document.title = `${t("not_found")} · ${SITE_TITLE}`;
+        setJsonLd("jsonld-article", null);
         return;
       }
       if (!res.ok) throw new Error("http");
@@ -2631,6 +2698,7 @@
     renderTrending();
     updateFeedHeading();
     resetFeed();
+    applyHomeShareMeta();
       queueVisit();
 }
 
@@ -2648,6 +2716,7 @@
     renderTrending();
     updateFeedHeading();
     resetFeed();
+    applyHomeShareMeta();
       queueVisit();
 }
 
@@ -2665,6 +2734,7 @@
     renderTrending();
     updateFeedHeading();
     resetFeed();
+    applyHomeShareMeta();
   }
 
   function bindEvents() {
