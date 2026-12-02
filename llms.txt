@@ -46,3 +46,11 @@ Story pages use `?id=` (and `#/n/{id}`) and load the current headline from the l
 - This is a public here.now site. Live headlines, prices, and trader boards are rendered in the browser from public APIs and Site Data; they are not fully present in the raw HTML.
 - Sponsored placements on the site include Derouter, GMGN, and Binance.
 - Paper is a real-money, on-chain perpetual exchange (exchange.papertrade.xyz), not a simulated paper-trading game.
+
+## Crawling and snapshots
+
+Search-engine and AI crawlers are allowed in robots.txt (including Googlebot, Bingbot, GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended, and others). The site is public.
+
+The homepage HTML includes a noscript snapshot of recently fetched public headline titles, times, and channels from the Equation News public API, labelled with the fetch time in Asia/Hong_Kong. That snapshot is for crawlers and browsers without JavaScript. It is not the live feed; with JavaScript enabled, the page loads current briefings. Do not treat a stale snapshot as the latest news.
+
+Story URLs use `https://polite-lotus-yhf8.here.now/?id={id}`.
