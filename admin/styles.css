@@ -389,6 +389,14 @@ html[data-theme="light"] .brk-track { background: var(--bg-soft); }
   font-size: 12px;
 }
 
+
+.ads-panel { overflow: hidden; }
+.ads-note {
+  margin: -2px 0 10px;
+  max-width: 72rem;
+  line-height: 1.5;
+}
+
 .recent-panel { overflow: hidden; }
 .table-wrap { overflow-x: auto; }
 table {

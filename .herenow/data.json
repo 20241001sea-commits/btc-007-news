@@ -170,6 +170,33 @@
         "delete": "owner"
       },
       "rateLimit": "30/minute/ip"
+    },
+    "ad_clicks": {
+      "fields": {
+        "ad": {
+          "type": "string",
+          "required": true,
+          "maxLength": 16,
+          "trim": true
+        },
+        "clicks": {
+          "type": "integer",
+          "required": true,
+          "minimum": 1
+        },
+        "daily": {
+          "type": "object",
+          "maxLength": 8000
+        }
+      },
+      "access": {
+        "read": "owner",
+        "insert": "public",
+        "update": "public",
+        "delete": "owner"
+      },
+      "publicMutation": "open",
+      "rateLimit": "30/minute/ip"
     }
   }
 }

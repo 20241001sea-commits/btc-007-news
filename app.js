@@ -3061,6 +3061,174 @@
     }, VISIT_DEBOUNCE_MS);
   }
 
+  const AD_CLICK_URL = "./.herenow/data/ad_clicks";
+  const LS_ADCLK = "btc007_adclk";
+  const AD_IDS = new Set(["derouter", "gmgn", "binance"]);
+  const AD_DAILY_KEEP_DAYS = 120;
+  const adClickInflight = Object.create(null);
+  const adClickSent = Object.create(null);
+
+  function hkDayKey(date) {
+    const d = date instanceof Date ? date : new Date();
+    if (Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Hong_Kong",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(d);
+  }
+
+  function pruneDaily(daily, keepDays) {
+    const out = {};
+    if (!daily || typeof daily !== "object") return out;
+    const cutoff = new Date(Date.now() - keepDays * 86400e3);
+    const minKey = hkDayKey(cutoff);
+    Object.keys(daily).forEach((key) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || (minKey && key < minKey)) return;
+      const n = Math.floor(Number(daily[key]));
+      if (Number.isFinite(n) && n > 0) out[key] = n;
+    });
+    return out;
+  }
+
+  function loadAdClickState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_ADCLK) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveAdClickState(map) {
+    try { localStorage.setItem(LS_ADCLK, JSON.stringify(map)); } catch { /* ignore */ }
+  }
+
+  function adSignature(row) {
+    const daily = pruneDaily(row && row.daily, AD_DAILY_KEEP_DAYS);
+    const days = Object.keys(daily).sort().map((k) => `${k}:${daily[k]}`).join(",");
+    return `${row && row.id || ""}|${row && row.clicks || 0}|${days}`;
+  }
+
+  function idemKey() {
+    try { return crypto.randomUUID(); } catch { return `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
+  }
+
+  async function flushAdClick(ad) {
+    if (adClickInflight[ad]) return adClickInflight[ad];
+    const run = (async () => {
+      const map = loadAdClickState();
+      const row = map[ad];
+      if (!row || !AD_IDS.has(ad) || !row.clicks) return;
+      const body = {
+        ad,
+        clicks: Math.max(1, Math.floor(Number(row.clicks) || 1)),
+        daily: pruneDaily(row.daily, AD_DAILY_KEEP_DAYS)
+      };
+      const sig = adSignature({ id: row.id || "", clicks: body.clicks, daily: body.daily });
+      if (adClickSent[ad] === sig) return;
+      const headers = { "Content-Type": "application/json" };
+      try {
+        if (row.id) {
+          const res = await fetch(`${AD_CLICK_URL}/${encodeURIComponent(row.id)}`, {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify(body),
+            credentials: "omit",
+            keepalive: true
+          });
+          if (res.status === 404) {
+            const latest = loadAdClickState();
+            if (latest[ad]) {
+              latest[ad].id = "";
+              if (!latest[ad].key) latest[ad].key = idemKey();
+              saveAdClickState(latest);
+            }
+          } else if (res.ok) {
+            adClickSent[ad] = sig;
+            return;
+          } else {
+            return;
+          }
+        }
+        const latest = loadAdClickState();
+        const cur = latest[ad];
+        if (!cur || cur.id) return;
+        const key = cur.key || idemKey();
+        cur.key = key;
+        saveAdClickState(latest);
+        const res = await fetch(AD_CLICK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+          body: JSON.stringify({
+            ad,
+            clicks: Math.max(1, Math.floor(Number(cur.clicks) || 1)),
+            daily: pruneDaily(cur.daily, AD_DAILY_KEEP_DAYS)
+          }),
+          credentials: "omit",
+          keepalive: true
+        });
+        if (!res.ok) return;
+        const payload = await res.json().catch(() => null);
+        const id = payload && payload.record && payload.record.id;
+        if (id) {
+          const after = loadAdClickState();
+          if (after[ad]) {
+            after[ad].id = id;
+            delete after[ad].key;
+            saveAdClickState(after);
+            adClickSent[ad] = adSignature({
+              id,
+              clicks: after[ad].clicks,
+              daily: after[ad].daily
+            });
+          }
+        }
+      } catch { /* ignore */ }
+    })();
+    adClickInflight[ad] = run;
+    try {
+      await run;
+    } finally {
+      if (adClickInflight[ad] === run) adClickInflight[ad] = null;
+    }
+    const map = loadAdClickState();
+    const row = map[ad];
+    if (row && adSignature(row) !== adClickSent[ad]) return flushAdClick(ad);
+  }
+
+  function recordAdClick(ad) {
+    if (!AD_IDS.has(ad)) return;
+    if (typeof navigator !== "undefined" && navigator.webdriver) return;
+    const map = loadAdClickState();
+    const row = map[ad] && typeof map[ad] === "object" ? map[ad] : { id: "", clicks: 0, daily: {} };
+    const day = hkDayKey(new Date());
+    row.clicks = Math.max(0, Math.floor(Number(row.clicks) || 0)) + 1;
+    if (!row.daily || typeof row.daily !== "object") row.daily = {};
+    row.daily[day] = Math.max(0, Math.floor(Number(row.daily[day]) || 0)) + 1;
+    row.daily = pruneDaily(row.daily, AD_DAILY_KEEP_DAYS);
+    map[ad] = row;
+    saveAdClickState(map);
+    flushAdClick(ad);
+  }
+
+  function onSponsorActivate(event) {
+    const unit = event.target && event.target.closest && event.target.closest("a.sponsor-unit[data-ad]");
+    if (!unit || !unit.closest("#sponsor-strip")) return;
+    if (event.type === "auxclick" && event.button !== 1) return;
+    if (event.type === "click" && event.button != null && event.button !== 0) return;
+    recordAdClick(String(unit.getAttribute("data-ad") || ""));
+  }
+
+  function bindAdClicks() {
+    const strip = $("sponsor-strip");
+    if (!strip || strip.dataset.adBound === "1") return;
+    strip.dataset.adBound = "1";
+    strip.addEventListener("click", onSponsorActivate);
+    strip.addEventListener("auxclick", onSponsorActivate);
+  }
+
   window.BTC007_APP = {
     t,
     esc,
@@ -3282,6 +3450,7 @@
     else goFeed(false);
     syncUrl(true);
     queueVisit();
+    bindAdClicks();
     window.addEventListener("resize", () => {
       const bar = $("channel-scroller");
       if (bar) syncChannelIndicator(bar, null);

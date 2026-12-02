@@ -17,6 +17,15 @@
         "Accept": "application/json"
       },
       "rateLimit": "300/hour/ip"
+    },
+    "/api/ad-clicks": {
+      "upstream": "https://here.now/api/v1/publishes/polite-lotus-yhf8/data/ad_clicks",
+      "method": "GET",
+      "headers": {
+        "Authorization": "Bearer ${BTC007_NEWS_ANALYTICS_KEY}",
+        "Accept": "application/json"
+      },
+      "rateLimit": "300/hour/ip"
     }
   }
 }

@@ -24,3 +24,8 @@ Papertrade (exchange.papertrade.xyz) is a **real-money, on-chain perpetual excha
 ## Event Intelligence (`?ch=event-intelligence`)
 
 A channel for already-geocoded public events (not a map of this site’s headlines). The default filter is market-relevant world events, with a toggle for all qualifying records. The night-earth basemap is a self-hosted, colour-graded NASA Black Marble 2016 raster (attribution on the map). A box poller (`/workspace/event-intelligence-poller`, started with `run.sh`) reads USGS earthquake feeds and GDELT Events 2.0 exports and PATCHes one snapshot into the Site Data collection `event_feed`. Coordinates are only those supplied by the sources.
+
+## Ad click totals
+
+The compact 推广 row (Derouter, GMGN, Binance) records clicks in the Site Data collection `ad_clicks`. Each browser keeps one record per ad and PATCHes it on later clicks, so this does not create a new record for every click. Counts are shown only on the password-protected admin site. Records do not store IP addresses, user-agent strings, or visitor ids. `/admin` on this public site must stay 404.
+

@@ -10,6 +10,15 @@
   const VISIT_PAGE = 100;
   const VISIT_MAX = 1000;
   const VISIT_PAGES = 15;
+  const AD_PAGE = 100;
+  const AD_MAX = 2000;
+  const AD_PAGES = 20;
+  const AD_LIST = [
+    { id: "derouter", key: "ad_derouter" },
+    { id: "gmgn", key: "ad_gmgn" },
+    { id: "binance", key: "ad_binance" }
+  ];
+  const AD_IDS = new Set(AD_LIST.map((a) => a.id));
 
   const state = {
     lang: "zh",
@@ -17,6 +26,8 @@
     data: null,
     visits: [],
     visitsStatus: "empty",
+    adClicks: [],
+    adsStatus: "empty",
     loading: false,
     recentPage: 0,
     chart: { mode: "daily", points: [] }
@@ -83,6 +94,18 @@
       minimumFractionDigits: digits
     }).format(n)}%`;
   }
+
+
+  function formatShare(n) {
+    if (!Number.isFinite(n)) return "—";
+    if (n <= 0) return "0%";
+    const digits = n < 1 ? (n < 0.1 ? 2 : 1) : (n < 10 ? 1 : 0);
+    return `${new Intl.NumberFormat(state.lang === "zh" ? "zh-CN" : "en-US", {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits
+    }).format(n)}%`;
+  }
+
 
   function formatRatio(n) {
     if (!Number.isFinite(n)) return "—";
@@ -164,6 +187,27 @@
   function rangeStart(range) {
     if (range === "all" || !RANGE_MS[range]) return 0;
     return Date.now() - RANGE_MS[range];
+  }
+
+  function hkDayKey(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    if (!(d instanceof Date) || Number.isNaN(d.getTime())) return "";
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: HK_TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(d);
+  }
+
+  function dayInAdRange(dayKey, range) {
+    if (!dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return false;
+    if (range === "all") return true;
+    const today = hkDayKey(new Date());
+    if (dayKey > today) return false;
+    if (range === "24h") return dayKey === today;
+    const startKey = hkDayKey(new Date(rangeStart(range)));
+    return !!startKey && dayKey >= startKey;
   }
 
   function inRange(iso, range) {
@@ -652,9 +696,104 @@
   function renderAll() {
     renderMeta();
     renderKpis();
+    renderAds();
     renderBreakdowns();
     renderRecent();
     drawChart();
+  }
+
+  function rangeClicksForRow(row, range) {
+    if (!row) return 0;
+    if (range === "all") return row.clicks || 0;
+    let sum = 0;
+    const daily = row.daily || {};
+    Object.keys(daily).forEach((key) => {
+      if (dayInAdRange(key, range)) sum += daily[key];
+    });
+    return sum;
+  }
+
+  function aggregateAds() {
+    const byId = Object.fromEntries(AD_LIST.map((ad) => [ad.id, {
+      id: ad.id,
+      clicksAll: 0,
+      uniquesAll: 0,
+      clicksRange: 0,
+      uniquesRange: 0,
+      lastClick: ""
+    }]));
+    state.adClicks.forEach((row) => {
+      const bucket = byId[row.ad];
+      if (!bucket) return;
+      bucket.clicksAll += row.clicks;
+      bucket.uniquesAll += 1;
+      const inRange = rangeClicksForRow(row, state.range);
+      if (inRange > 0) {
+        bucket.clicksRange += inRange;
+        bucket.uniquesRange += 1;
+      }
+      const last = row.updatedAt || row.createdAt || "";
+      if (last && (!bucket.lastClick || Date.parse(last) > Date.parse(bucket.lastClick))) {
+        bucket.lastClick = last;
+      }
+    });
+    return AD_LIST.map((ad) => byId[ad.id]);
+  }
+
+  function siteViewsForCtr() {
+    if (state.visitsStatus === "ok") return visitsInRange().length;
+    const totals = state.data && state.data.totals;
+    if (totals && Number.isFinite(Number(totals.rangeViews))) return Number(totals.rangeViews);
+    return 0;
+  }
+
+  function renderAds() {
+    const el = $("table-ads");
+    const meta = $("ads-meta");
+    if (!el || !meta) return;
+    if (state.adsStatus === "error") {
+      meta.textContent = t("ads_error");
+      el.innerHTML = `<p class="empty">${escapeHtml(t("ads_error"))}</p>`;
+      return;
+    }
+    if (state.adsStatus !== "ok") {
+      meta.textContent = "";
+      el.innerHTML = `<p class="empty">${escapeHtml(t("ads_empty"))}</p>`;
+      return;
+    }
+    const rows = aggregateAds();
+    const clicksAll = rows.reduce((n, r) => n + r.clicksAll, 0);
+    const clicksRange = rows.reduce((n, r) => n + r.clicksRange, 0);
+    meta.textContent = `${formatInt(clicksAll)} ${t("col_clicks_all")} · ${formatInt(clicksRange)} ${t("col_clicks_range")}`;
+    if (!clicksAll) {
+      el.innerHTML = `<p class="empty">${escapeHtml(t("ads_empty"))}</p>`;
+      return;
+    }
+    const views = siteViewsForCtr();
+    const body = rows.map((r) => {
+      const ctr = views > 0 ? formatShare((r.clicksRange / views) * 100) : "—";
+      return `<tr>
+        <td>${escapeHtml(t(AD_LIST.find((a) => a.id === r.id).key))}</td>
+        <td class="num">${escapeHtml(formatInt(r.clicksAll))}</td>
+        <td class="num">${escapeHtml(formatInt(r.uniquesAll))}</td>
+        <td class="num">${escapeHtml(formatInt(r.clicksRange))}</td>
+        <td class="num">${escapeHtml(formatInt(r.uniquesRange))}</td>
+        <td class="num">${escapeHtml(ctr)}</td>
+        <td class="time">${escapeHtml(r.lastClick ? formatHk(r.lastClick, "short") : "—")}</td>
+      </tr>`;
+    }).join("");
+    el.innerHTML = `<table>
+      <thead><tr>
+        <th>${escapeHtml(t("col_ad"))}</th>
+        <th class="num">${escapeHtml(t("col_clicks_all"))}</th>
+        <th class="num">${escapeHtml(t("col_uniques_all"))}</th>
+        <th class="num">${escapeHtml(t("col_clicks_range"))}</th>
+        <th class="num">${escapeHtml(t("col_uniques_range"))}</th>
+        <th class="num">${escapeHtml(t("col_ctr"))}</th>
+        <th>${escapeHtml(t("col_last_click"))}</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+    </table>`;
   }
 
   function normalizeVisit(rec) {
@@ -727,6 +866,70 @@
     }
   }
 
+  function normalizeAdClick(rec) {
+    if (!rec || typeof rec !== "object") return null;
+    const data = rec.data && typeof rec.data === "object" ? rec.data : {};
+    const ad = String(data.ad || "").trim();
+    if (!AD_IDS.has(ad)) return null;
+    const clicks = Math.max(0, Math.floor(Number(data.clicks) || 0));
+    const daily = {};
+    if (data.daily && typeof data.daily === "object") {
+      Object.keys(data.daily).forEach((key) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+        const n = Math.floor(Number(data.daily[key]) || 0);
+        if (n > 0) daily[key] = n;
+      });
+    }
+    return {
+      ad,
+      clicks,
+      daily,
+      createdAt: rec.createdAt || rec.created_at || "",
+      updatedAt: rec.updatedAt || rec.updated_at || ""
+    };
+  }
+
+  async function fetchAdClicks() {
+    const out = [];
+    let cursor = "";
+    let pages = 0;
+    try {
+      while (pages < AD_PAGES && out.length < AD_MAX) {
+        const params = new URLSearchParams({ limit: String(AD_PAGE) });
+        if (cursor) params.set("cursor", cursor);
+        const res = await fetch(`/api/ad-clicks?${params}`, {
+          credentials: "same-origin",
+          headers: { Accept: "application/json" }
+        });
+        if (res.status === 401 || res.status === 403) {
+          throw Object.assign(new Error("unauthorized"), { code: "unauthorized" });
+        }
+        if (res.status === 404) {
+          state.adClicks = [];
+          state.adsStatus = "empty";
+          return;
+        }
+        if (!res.ok) throw new Error(`http_${res.status}`);
+        const payload = await res.json();
+        const recs = Array.isArray(payload.records) ? payload.records : [];
+        recs.forEach((raw) => {
+          const row = normalizeAdClick(raw);
+          if (row) out.push(row);
+        });
+        const next = payload.nextCursor || payload.next_cursor || "";
+        pages += 1;
+        if (!next || recs.length === 0) break;
+        cursor = next;
+      }
+      state.adClicks = out;
+      state.adsStatus = "ok";
+    } catch (err) {
+      if (err && err.code === "unauthorized") throw err;
+      state.adClicks = [];
+      state.adsStatus = "error";
+    }
+  }
+
   async function load(range) {
     state.range = RANGES.includes(range) ? range : "30d";
     localStorage.setItem(RANGE_KEY, state.range);
@@ -753,11 +956,14 @@
         return data;
       });
       const visitsP = fetchVisits();
+      const adsP = fetchAdClicks();
       const data = await analyticsP;
       await visitsP;
+      await adsP;
       state.data = data;
       renderAll();
       if (state.visitsStatus === "error") showStatus(t("visits_error"), "error");
+      else if (state.adsStatus === "error") showStatus(t("ads_error"), "error");
       else showStatus("", "ok");
     } catch (err) {
       const message = err && err.code === "unauthorized" ? t("unauthorized") : t("load_error");

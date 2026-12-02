@@ -1,7 +1,3 @@
-This folder is the private analytics admin. It lives in this repo for source
-control only. Never publish it to https://polite-lotus-yhf8.here.now/ (the
-public news site). It is its own password-protected here.now Site.
-
 # BTC-007 News — private analytics / 后台
 
 Owner-only traffic dashboard for the live site
@@ -24,8 +20,15 @@ folder onto the public news site. `/admin` on the news site must stay 404.
   host, and optional UTM fields. Raw IP addresses and raw user-agent
   strings are not collected or stored. An anonymous `vid` is used only
   to count unique and returning visitors and is never shown in this UI.
+- First-party `ad_clicks` Site Data on the news site (owner-only read,
+  public insert and update), proxied at `/api/ad-clicks`. Each browser
+  keeps one compact record per ad (Derouter, GMGN, Binance) and PATCHes
+  it on later clicks, so totals do not create a new record per click.
+  Records store only the ad id, a click count, and Hong Kong calendar-day
+  counts. They do not store IP addresses, user-agent strings, or visitor
+  ids. Unique clickers are the number of records, not a displayed id.
 
 The API credential is injected server-side through an account variable
-referenced in `.herenow/proxy.json` (`/api/analytics` and `/api/visits`).
-This project must not include API keys, claim tokens, or the site
-password.
+referenced in `.herenow/proxy.json` (`/api/analytics`, `/api/visits`, and
+`/api/ad-clicks`). This project must not include API keys, claim tokens,
+or the site password.
