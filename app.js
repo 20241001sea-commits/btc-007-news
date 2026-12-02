@@ -1644,6 +1644,12 @@
 
   const MX_LEVELS = { "1h": [0.05, 0.5, 1.5, 3], "24h": [0.1, 2, 5, 10], "7d": [0.2, 5, 10, 20] };
 
+  function windowLabel(w) {
+    if (w === "1h") return t("chg_1h");
+    if (w === "7d") return t("chg_7d");
+    return t("chg_24h");
+  }
+
   function loadMatrixPrefs() {
     try {
       const raw = JSON.parse(localStorage.getItem("bitxsea-news-matrix") || "{}");
@@ -1787,7 +1793,7 @@
       const topPx = Math.max(0, n.y + gap / 2);
       const tw = Math.max(0, n.w - gap);
       const th = Math.max(0, n.h - gap);
-      const label = `${n.rec.s} ${n.rec.n || ""} · $${formatPrice(n.rec.p)} · ${w} ${formatPct(chg)} · ${compactUsd(marketCapOf(n.rec))}`;
+      const label = `${n.rec.s} ${n.rec.n || ""} · $${formatPrice(n.rec.p)} · ${windowLabel(w)} ${formatPct(chg)} · ${compactUsd(marketCapOf(n.rec))}`;
       const px = n.rec.p == null ? "" : String(n.rec.p);
       return `<button type="button" class="mx-tile" data-coin="${esc(n.rec.s)}" data-dir="${dir}" data-lvl="${lvl}" data-px="${esc(px)}" style="left:${left.toFixed(1)}px;top:${topPx.toFixed(1)}px;width:${tw.toFixed(1)}px;height:${th.toFixed(1)}px" aria-label="${esc(label)}">${matrixTileInner(n.rec, w, tw, th)}</button>`;
     }).join("");
@@ -1817,7 +1823,7 @@
       if (el.dataset.lvl !== String(lvl)) el.dataset.lvl = String(lvl);
       if (el.dataset.px !== px) el.dataset.px = px;
       el.innerHTML = matrixTileInner(rec, w, n.w - gap, n.h - gap);
-      el.setAttribute("aria-label", `${rec.s} ${rec.n || ""} · $${formatPrice(rec.p)} · ${w} ${formatPct(chg)} · ${compactUsd(marketCapOf(rec))}`);
+      el.setAttribute("aria-label", `${rec.s} ${rec.n || ""} · $${formatPrice(rec.p)} · ${windowLabel(w)} ${formatPct(chg)} · ${compactUsd(marketCapOf(rec))}`);
       const changed = (prevPx != null && prevPx !== "" && prevPx !== px) || (prevLvl != null && prevLvl !== String(lvl)) || (prevDir != null && prevDir !== dir);
       if (changed && !reducedMotion() && dir !== "flat") {
         const flash = dir === "up" ? "mx-flash-up" : "mx-flash-down";
@@ -1833,6 +1839,7 @@
     const root = $("rail-matrix-win");
     if (!root) return;
     root.querySelectorAll("[data-v]").forEach((btn) => {
+      btn.textContent = windowLabel(btn.getAttribute("data-v"));
       btn.setAttribute("aria-pressed", btn.getAttribute("data-v") === state.matrix.w ? "true" : "false");
     });
   }
@@ -1846,7 +1853,7 @@
         opts.map(([v, lab]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${lab}</button>`).join("")
       }</div>`;
     el.innerHTML =
-      seg("w", w, [["1h", "1h"], ["24h", "24h"], ["7d", "7d"]], t("chg_24h")) +
+      seg("w", w, [["1h", t("chg_1h")], ["24h", t("chg_24h")], ["7d", t("chg_7d")]], t("chg_24h")) +
       seg("area", area, [["cap", t("matrix_cap")], ["even", t("matrix_even")]], t("matrix_area")) +
       seg("top", top, [[50, t("matrix_top", { n: 50 })], [100, t("matrix_top", { n: 100 })], [200, t("matrix_top", { n: 200 })]], t("matrix")) +
       `<button type="button" class="matrix-chk" data-mx-chk="nativeOnly" aria-pressed="${nativeOnly}">${esc(t("matrix_native"))}</button>`;
@@ -1855,7 +1862,7 @@
       const swatches = [4, 3, 2, 1].map((l) => `<i class="mx-swatch" data-dir="down" data-lvl="${l}"></i>`).join("") +
         `<i class="mx-swatch" data-dir="flat" data-lvl="0"></i>` +
         [1, 2, 3, 4].map((l) => `<i class="mx-swatch" data-dir="up" data-lvl="${l}"></i>`).join("");
-      legend.innerHTML = `<span class="mx-meta">${esc(t(area === "even" ? "matrix_meta_even" : "matrix_meta_cap", { w }))}</span><span class="mx-scale" aria-hidden="true">${swatches}</span>`;
+      legend.innerHTML = `<span class="mx-meta">${esc(t(area === "even" ? "matrix_meta_even" : "matrix_meta_cap", { w: windowLabel(w) }))}</span><span class="mx-scale" aria-hidden="true">${swatches}</span>`;
     }
     syncRailWindow();
   }
@@ -2005,7 +2012,7 @@
     if (!panel || !rec) return;
     const share = state.market.g && state.market.g.mc ? (marketCapOf(rec) / state.market.g.mc) * 100 : 0;
     const tags = coinTags(rec).map((x) => `<span>${esc(x)}</span>`).join("");
-    const ch = (w, val) => `<div><span class="k">${esc(w)}</span><span class="v ${pctClass(val)}" data-chg="${w}">${esc(formatPct(val))}</span></div>`;
+    const ch = (w, val) => `<div><span class="k">${esc(windowLabel(w))}</span><span class="v ${pctClass(val)}" data-chg="${w}">${esc(formatPct(val))}</span></div>`;
     const path = sparklinePath(rec.sp, 380, 88);
     const updated = state.market.t ? formatClock(state.market.t, undefined) : "";
     panel.innerHTML = `
@@ -2024,7 +2031,7 @@
       <div class="cdetail-px">
         <span class="price" data-detail-price>$${esc(formatPrice(rec.p))}</span>
         <span class="chg ${pctClass(rec.c24)}" data-detail-chg24>${esc(formatPct(rec.c24))}</span>
-        <span class="win">24h</span>
+        <span class="win">${esc(t("chg_24h"))}</span>
       </div>
       <div class="cdetail-chgs">${ch("1h", rec.c1)}${ch("24h", rec.c24)}${ch("7d", rec.c7)}</div>
       ${path ? `<div class="cdetail-spark"><svg viewBox="0 0 380 88" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="${Number(rec.c7) < 0 ? "var(--down)" : "var(--up)"}" stroke-width="2"/></svg>

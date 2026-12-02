@@ -32,7 +32,7 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to dashboard</a>
+  <a class="skip-link" href="#main" data-i18n="skip">跳到统计面板</a>
 
   <header class="site-header">
     <div class="header-inner">
@@ -53,16 +53,16 @@
 
       <a class="live-link" href="https://polite-lotus-yhf8.here.now/" target="_blank" rel="noopener noreferrer" data-i18n="open_site">Open live site</a>
 
-      <div class="range-switch" id="range-switch" role="tablist" aria-label="Range">
-        <button type="button" class="range-btn" data-range="24h" aria-pressed="false">24h</button>
-        <button type="button" class="range-btn" data-range="7d" aria-pressed="false">7d</button>
-        <button type="button" class="range-btn is-active" data-range="30d" aria-pressed="true">30d</button>
-        <button type="button" class="range-btn" data-range="90d" aria-pressed="false">90d</button>
+      <div class="range-switch" id="range-switch" role="tablist" data-i18n-aria="range_label" aria-label="区间">
+        <button type="button" class="range-btn" data-range="24h" aria-pressed="false" data-i18n="range_24h">24小时</button>
+        <button type="button" class="range-btn" data-range="7d" aria-pressed="false" data-i18n="range_7d">7天</button>
+        <button type="button" class="range-btn is-active" data-range="30d" aria-pressed="true" data-i18n="range_30d">30天</button>
+        <button type="button" class="range-btn" data-range="90d" aria-pressed="false" data-i18n="range_90d">90天</button>
         <button type="button" class="range-btn" data-range="all" aria-pressed="false" data-i18n="range_all">All</button>
       </div>
 
       <div class="header-actions">
-        <div class="lang-switch" role="navigation" aria-label="Language">
+        <div class="lang-switch" role="navigation" data-i18n-aria="lang_switch" aria-label="语言">
           <button type="button" class="lang-btn" data-lang="zh" lang="zh-Hans" aria-pressed="true">中文</button>
           <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
         </div>
@@ -143,10 +143,10 @@
 
     <section class="panel ads-panel" aria-live="polite">
       <div class="panel-head">
-        <h2 data-i18n="ads_group">Ad clicks</h2>
+        <h2 data-i18n="ads_group">推广点击</h2>
         <p class="panel-note" id="ads-meta"></p>
       </div>
-      <p class="panel-note ads-note" data-i18n="ads_note">All-time totals start when this feature went live. Range clicks use Hong Kong calendar days; the 24h range is today in HKT only. Each visitor gets one anonymous record per ad. Raw IP addresses, full user-agent strings, and visitor ids are not stored or shown.</p>
+      <p class="panel-note ads-note" data-i18n="ads_note">累计为功能上线后的全部点击。区间点击按香港自然日汇总；24 小时区间只统计今日（HKT）。每位访客每条广告只记一条匿名记录，不存储 IP、完整 User-Agent 或访客编号。</p>
       <div class="table-wrap" id="table-ads"></div>
     </section>
 
@@ -261,7 +261,7 @@
     <p data-i18n="footer">Built-in here.now Site analytics for BTC-007 News. Raw visitor IPs are not collected or stored.</p>
   </footer>
 
-  <script src="./i18n.js?v=cdf464e6b4"></script>
-  <script src="./app.js?v=02f3433cca"></script>
+  <script src="./i18n.js?v=6bf3d2220f"></script>
+  <script src="./app.js?v=86bc430423"></script>
 </body>
 </html>

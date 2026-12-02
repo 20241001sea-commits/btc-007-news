@@ -40,6 +40,12 @@
     return pack[key] || I18N.en[key] || key;
   }
 
+  function rangeLabel(range) {
+    const key = range === "all" ? "range_all" : `range_${range}`;
+    const label = t(key);
+    return label && label !== key ? label : range;
+  }
+
   function channelLabel(key) {
     const pack = (typeof CHANNEL_LABELS !== "undefined" && CHANNEL_LABELS[state.lang]) || {};
     return pack[key] || pack.all && key === "all" && pack.all || key || t("unknown");
@@ -227,7 +233,7 @@
     if (data && data.analyticsStartedAt) parts.push(`${t("started")} ${formatHk(data.analyticsStartedAt)}`);
     if (data && data.lastEventAt) parts.push(`${t("last_event")} ${formatHk(data.lastEventAt)}`);
     else if (data) parts.push(t("no_events"));
-    if (data && data.range) parts.push(`${t("range_label")} ${data.range}`);
+    if (data && data.range) parts.push(`${t("range_label")} ${rangeLabel(data.range)}`);
     const ranged = visitsInRange();
     if (state.visitsStatus === "ok" && ranged.length) {
       parts.push(`${formatInt(ranged.length)} ${t("of_visits")}`);

@@ -76,7 +76,7 @@
       </form>
 
       <div class="header-actions">
-        <div class="lang-switch" id="lang-switch" role="navigation" aria-label="Language">
+        <div class="lang-switch" id="lang-switch" role="navigation" data-i18n-aria="lang_switch" aria-label="语言">
           <button type="button" class="lang-btn" data-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button>
           <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
           <button type="button" class="lang-btn" data-lang="ko" lang="ko" aria-pressed="false">한국어</button>
@@ -141,14 +141,14 @@
   </div>
 
   <main id="main" class="board">
-    <nav class="channel-bar" id="channel-bar" aria-label="Channels">
-      <div class="channel-scroller" id="channel-scroller" role="tablist" aria-label="Channels"></div>
+    <nav class="channel-bar" id="channel-bar" data-i18n-aria="channels_nav" aria-label="频道">
+      <div class="channel-scroller" id="channel-scroller" role="tablist" data-i18n-aria="channels_nav" aria-label="频道"></div>
     </nav>
     <div class="board-main">
     <div id="view-feed" class="feed-view">
       <section class="feed-col" aria-labelledby="feed-heading">
         <div class="feed-toolbar">
-          <h1 id="feed-heading" class="feed-heading">Live briefings</h1>
+          <h1 id="feed-heading" class="feed-heading" data-i18n="feed_title">实时快讯</h1>
           <span id="feed-today" class="feed-today" hidden></span>
         </div>
         <div id="kol-view" class="kol-view" hidden aria-live="polite"></div>
@@ -187,14 +187,14 @@
     </div>
     </div>
 
-    <aside class="rail" id="rail" aria-label="Markets">
+    <aside class="rail" id="rail" data-i18n-aria="markets" aria-label="行情">
         <section class="rail-card" id="matrix-card">
           <div class="rail-matrix-head">
             <h2 class="rail-title" data-i18n="matrix">Market matrix</h2>
-            <div class="matrix-seg" role="group" data-mx="w" id="rail-matrix-win">
-              <button type="button" data-v="1h">1h</button>
-              <button type="button" data-v="24h" aria-pressed="true">24h</button>
-              <button type="button" data-v="7d">7d</button>
+            <div class="matrix-seg" role="group" data-mx="w" id="rail-matrix-win" data-i18n-aria="chg_24h" aria-label="24小时">
+              <button type="button" data-v="1h" data-i18n="chg_1h">1小时</button>
+              <button type="button" data-v="24h" aria-pressed="true" data-i18n="chg_24h">24小时</button>
+              <button type="button" data-v="7d" data-i18n="chg_7d">7天</button>
             </div>
           </div>
           <div class="matrix-board is-rail" id="rail-matrix" role="img" data-i18n-aria="matrix"></div>
@@ -226,7 +226,7 @@
     <span id="new-chip-label">0</span>
   </button>
 
-  <nav class="mobile-nav" id="mobile-nav" aria-label="Primary">
+  <nav class="mobile-nav" id="mobile-nav" data-i18n-aria="primary_nav" aria-label="主导航">
     <button type="button" class="mobile-nav-btn is-active" data-nav="feed">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
       <span data-i18n="feed">Feed</span>
@@ -256,12 +256,12 @@
   </div>
 
   <noscript>
-    <p class="noscript">BTC-007 News needs JavaScript to load live headlines and market data.</p>
+    <p class="noscript">BTC-007 News 需要启用 JavaScript 才能加载实时快讯与行情。 / BTC-007 News needs JavaScript to load live headlines and market data.</p>
   </noscript>
-  <script src="./i18n.js?v=11e49f2068" defer></script>
+  <script src="./i18n.js?v=1dff16b44b" defer></script>
   <script src="./kol.js?v=28eb34912c" defer></script>
   <script src="./traders.js?v=ee190d2a49" defer></script>
   <script src="./paper.js?v=9512992acd" defer></script>
-  <script src="./app.js?v=50747dc074" defer></script>
+  <script src="./app.js?v=ed57be5293" defer></script>
 </body>
 </html>

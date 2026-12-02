@@ -2,6 +2,9 @@
 window.BITXSEA_I18N = {
   en: {
     skip: "Skip to stories",
+    lang_switch: "Language",
+    channels_nav: "Channels",
+    primary_nav: "Primary",
     live: "Live",
     connecting: "Connecting",
     reconnecting: "Reconnecting",
@@ -133,6 +136,9 @@ window.BITXSEA_I18N = {
   },
   zh: {
     skip: "跳到快讯列表",
+    lang_switch: "语言",
+    channels_nav: "频道",
+    primary_nav: "主导航",
     live: "实时",
     connecting: "连接中",
     reconnecting: "重新连接",
@@ -266,6 +272,9 @@ window.BITXSEA_I18N = {
 
 window.BITXSEA_I18N.ko = {
   skip: "뉴스로 건너뛰기",
+  lang_switch: "언어",
+  channels_nav: "채널",
+  primary_nav: "주 메뉴",
   live: "실시간",
   connecting: "연결 중",
   reconnecting: "다시 연결 중",
@@ -398,6 +407,9 @@ window.BITXSEA_I18N.ko = {
 
 window.BITXSEA_I18N.tr = {
   skip: "Haberlere geç",
+  lang_switch: "Dil",
+  channels_nav: "Kanallar",
+  primary_nav: "Ana menü",
   live: "Canlı",
   connecting: "Bağlanıyor",
   reconnecting: "Yeniden bağlanıyor",
@@ -530,6 +542,9 @@ window.BITXSEA_I18N.tr = {
 
 window.BITXSEA_I18N.ru = {
   skip: "Перейти к новостям",
+  lang_switch: "Язык",
+  channels_nav: "Каналы",
+  primary_nav: "Основная навигация",
   live: "Эфир",
   connecting: "Подключение",
   reconnecting: "Переподключение",
