@@ -50,34 +50,43 @@
   max-width: 38rem;
 }
 
-.brief-secondary {
-  margin: 0.65rem 0 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.55;
-  max-width: 38rem;
-}
-
 .brief-sponsor-slot {
   margin: 0.1rem 0 0.15rem;
 }
 
-/* One compact 推广 row: a single label, three ads, Derouter copy unchanged. */
+/* One compact 推广 row: a small label + three ads, one even-height row.
+   Derouter / ad copy is unchanged. Overflow uses ellipsis, then horizontal swipe.
+   Overrides the later 3-column grid that treated the 推广 label as a full column. */
 #sponsor-strip {
-  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  grid-template-columns: none;
+}
+
+#sponsor-strip::-webkit-scrollbar {
+  display: none;
 }
 
 #sponsor-strip .sponsor-row-label {
-  flex: none;
+  flex: 0 0 auto;
+  align-self: center;
   display: inline-flex;
   align-items: center;
+  width: auto;
+  max-width: max-content;
   margin-left: var(--safe-l, 0.6rem);
   margin-right: 0.15rem;
-  padding: 1px 0.45rem;
+  padding: 1px 0.4rem;
   border-radius: 999px;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   line-height: 1.2;
   text-transform: uppercase;
   color: var(--sand, var(--muted));
@@ -91,26 +100,148 @@
 }
 
 #sponsor-strip .sponsor-unit {
+  container-type: normal;
+  container-name: none;
+  display: flex;
+  flex-wrap: nowrap;
+  /* Content-sized preferred width; can shrink, but never below icon + brand.
+     Only the CTA ellipsizes. If even the chrome cannot fit, the row swipes. */
+  flex: 0 1 auto;
+  align-items: center;
+  align-content: center;
+  width: max-content;
+  /* Floor is icon + brand + chevron + padding. Do not use overflow:hidden
+     here: that would make min-width:auto compute to 0 and crush the brand. */
+  min-width: 7.25rem;
+  /* Reserve the next ad's icon + brand (and the 推广 / Sponsored label). */
+  max-width: calc(100% - 12.25rem);
   min-height: 32px;
   padding-top: 3px;
   padding-bottom: 3px;
-  flex-wrap: nowrap;
 }
 
 @media (pointer: coarse) {
   #sponsor-strip .sponsor-unit { min-height: 40px; }
 }
 
+#sponsor-strip .sponsor-cta {
+  flex: 0 1 auto;
+  width: max-content;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-break: auto;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  text-wrap: nowrap;
+}
+
+#sponsor-strip .sponsor-brand,
+#sponsor-strip .sponsor-logo,
+#sponsor-strip .sponsor-go {
+  flex: none;
+  flex-shrink: 0;
+}
+
+/* Hide a 1–4px leftover stroke when the CTA cannot show meaningful text.
+   Toggled in briefing.js; visibility only, so layout width does not change. */
+#sponsor-strip .sponsor-cta.is-too-small {
+  visibility: hidden;
+}
+
+
 #sponsor-strip.is-brief-inline {
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   border-radius: 12px;
   border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent);
   background: color-mix(in srgb, var(--surface, transparent) 55%, transparent);
-  overflow: hidden;
+  /* No end padding on the scroll container: leftover space after
+     content-sized ads is enough for the slot fade when the row fits,
+     and padding here was causing a few pixels of ghost scroll. */
 }
 
 #sponsor-strip.is-brief-inline .sponsor-row-label {
-  margin-left: 0.7rem;
+  margin-left: 0.55rem;
+  margin-right: 0.1rem;
+}
+
+/* Homepage: non-scrolling edge fades. Right fade is always on so a rounded
+   corner does not slice a glyph; when the row fits it sits over leftover
+   space. Left fade appears only after a horizontal swipe. */
+.brief-sponsor-slot {
+  position: relative;
+  isolation: isolate;
+}
+
+.brief-sponsor-slot::before,
+.brief-sponsor-slot::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 1.25rem;
+  pointer-events: none;
+  /* Above .sponsor-strip { z-index: 28 }, otherwise the fade sits behind the glyphs. */
+  z-index: 30;
+}
+
+.brief-sponsor-slot::before {
+  left: 1px;
+  border-radius: 11px 0 0 11px;
+  opacity: 0;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--bg) 0%, transparent) 0%,
+    var(--bg) 55%,
+    var(--bg) 100%
+  );
+  transition: opacity 0.15s ease;
+}
+
+.brief-sponsor-slot:has(#sponsor-strip.is-scrolled)::before {
+  opacity: 1;
+}
+
+.brief-sponsor-slot::after {
+  right: 1px;
+  border-radius: 0 11px 11px 0;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--bg) 0%, transparent) 0%,
+    var(--bg) 55%,
+    var(--bg) 100%
+  );
+}
+
+/* Search / channel ticker strip: no fade when all three ads fit.
+   Only fade the overflowing edge(s). */
+#sponsor-strip:not(.is-brief-inline).is-overflowing {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--bg) 0%, transparent),
+    var(--bg) 90%
+  );
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 1.25rem 100%;
+}
+
+#sponsor-strip:not(.is-brief-inline).is-scrolled {
+  background-image:
+    linear-gradient(
+      to left,
+      color-mix(in srgb, var(--bg) 0%, transparent),
+      var(--bg) 90%
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--bg) 0%, transparent),
+      var(--bg) 90%
+    );
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, right center;
+  background-size: 1.25rem 100%, 1.25rem 100%;
 }
 
 body.is-briefing-home #sponsor-dock {
@@ -390,9 +521,6 @@ body.is-briefing-home #sponsor-dock {
     font-size: 1.55rem;
   }
 
-  #sponsor-strip.is-brief-inline {
-    overflow-x: auto;
-  }
 }
 
 .etf-card-unpub {
@@ -409,11 +537,7 @@ body.is-briefing-home #sponsor-dock {
   .briefing { padding-bottom: calc(5.5rem + var(--footer-h, 3rem)); }
 }
 
-/* Phone: keep one horizontal 推广 row, do not let container queries stack CTAs on end. */
-#sponsor-strip.is-brief-inline .sponsor-unit {
-  container-type: normal;
-}
-
+/* Phone: same one-row swipe, units stay content-sized instead of shrinking. */
 @media (max-width: 720px) {
   #sponsor-strip.is-brief-inline {
     display: flex;

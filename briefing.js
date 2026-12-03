@@ -51,6 +51,34 @@
     sync();
   }
 
+  function updateSponsorScroll(strip) {
+    const el = strip || document.getElementById("sponsor-strip");
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    el.classList.toggle("is-overflowing", max > 4);
+    el.classList.toggle("is-scrolled", el.scrollLeft > 4);
+    /* Hide CTAs that have collapsed to a sliver (a vertical stroke).
+       Visibility only — do not collapse width, or units lock at min-width. */
+    const minCtaPx = 20;
+    el.querySelectorAll(".sponsor-unit .sponsor-cta").forEach((cta) => {
+      cta.classList.remove("is-too-small");
+      const w = cta.clientWidth;
+      cta.classList.toggle("is-too-small", w > 0 && w < minCtaPx);
+    });
+  }
+
+  function bindSponsorScroll(strip) {
+    if (!strip || strip.dataset.scrollBound === "1") return;
+    strip.dataset.scrollBound = "1";
+    const upd = () => updateSponsorScroll(strip);
+    strip.addEventListener("scroll", upd, { passive: true });
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(upd).observe(strip);
+    }
+    window.addEventListener("resize", upd);
+    upd();
+  }
+
   function placeSponsor(home) {
     const strip = document.getElementById("sponsor-strip");
     const dock = document.getElementById("sponsor-dock");
@@ -63,6 +91,8 @@
       dock.after(strip);
       strip.classList.remove("is-brief-inline");
     }
+    bindSponsorScroll(strip);
+    updateSponsorScroll(strip);
   }
 
   function isHome() {
@@ -549,7 +579,6 @@
         <p class="brief-kicker">${esc(t("brief_kicker"))}</p>
         <p class="brief-verdict" id="brief-verdict" data-state="${esc(verdict)}">${esc(verdictText)}</p>
         <p class="brief-note">${esc(note)}</p>
-        <p class="brief-secondary">${esc(t("brief_secondary"))}</p>
       </div>
       <div id="brief-sponsor-slot" class="brief-sponsor-slot"></div>
       <section class="brief-panel" id="etf-panel" data-etf-origin="${esc(etfOrigin)}" aria-labelledby="etf-heading">
