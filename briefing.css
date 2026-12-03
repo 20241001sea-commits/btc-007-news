@@ -270,6 +270,23 @@ body.is-briefing-home #sponsor-dock {
   margin-bottom: 0.7rem;
 }
 
+.etf-flow-hint {
+  margin: 0.7rem 0 0;
+  max-width: 38rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-dim, var(--muted));
+}
+
+#etf-panel .etf-flow-hint + .brief-source {
+  margin-top: 0.4rem;
+}
+
+
+
 .brief-panel-head h2,
 .brief-plan-title {
   margin: 0;
@@ -555,6 +572,131 @@ body.is-briefing-home #sponsor-dock {
 .etf-day.is-settled .etf-card-net {
   margin-top: 0.08rem;
 }
+
+.etf-flow {
+  margin-top: 0.85rem;
+}
+
+.etf-flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0.35rem;
+}
+
+.etf-flow-legend {
+  margin: 0;
+  font-size: 0.68rem;
+  color: var(--muted);
+  display: flex;
+  gap: 0.7rem;
+}
+
+.etf-flow-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  margin-right: 0.28rem;
+  vertical-align: 0;
+}
+
+.etf-flow-legend .is-in { background: var(--up); }
+.etf-flow-legend .is-out { background: var(--down); }
+
+.etf-flow-chart {
+  --etf-flow-h: 72px;
+  height: var(--etf-flow-h);
+  display: flex;
+  align-items: stretch;
+  position: relative;
+}
+
+.etf-flow-zero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+  pointer-events: none;
+}
+
+.etf-flow-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+}
+
+.etf-flow-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.etf-flow-bar {
+  position: absolute;
+  width: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 1px 1px;
+}
+
+.etf-flow-bar.is-out {
+  background: var(--down);
+  border-radius: 1px 1px 2px 2px;
+}
+
+.etf-flow-bar.is-in {
+  background: var(--up);
+}
+
+.etf-flow-col.is-pending .etf-flow-slot {
+  position: absolute;
+  width: 10px;
+  border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+  border-radius: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: transparent;
+}
+
+.etf-flow-labels {
+  display: flex;
+  margin: 0.28rem 0 0;
+}
+
+.etf-flow-labels span {
+  flex: 1;
+  text-align: center;
+  font-size: 0.62rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.etf-flow-labels .is-pending { opacity: 0.7; }
+
+.etf-flow-streak {
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--down);
+}
+
+.etf-flow-streak.is-up { color: var(--up); }
+
+@media (max-width: 720px) {
+  .etf-flow-bar,
+  .etf-flow-col.is-pending .etf-flow-slot {
+    width: 8px;
+  }
+}
+
 
 .briefing {
   padding-bottom: calc(2rem + var(--footer-h, 3rem));

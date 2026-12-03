@@ -373,13 +373,105 @@
     return "is-flat";
   }
 
+
+  const FLOW_WINDOW = 8;
+  const FLOW_IN_PAD = 0.14;
+
+  function isSettledRow(row) {
+    return !!(row && row.published === true && row.total != null && !Number.isNaN(Number(row.total)));
+  }
+
+  function dayNum(row) {
+    const iso = (row && row.date) || "";
+    const m = iso.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return row && (row.label || row.date) || "";
+    return String(parseInt(m[3], 10));
+  }
+
+  function flowWindow(rows) {
+    const list = Array.isArray(rows) ? rows : [];
+    return list.slice(-FLOW_WINDOW);
+  }
+
+  function publishedStreak(rows) {
+    const published = (Array.isArray(rows) ? rows : []).filter(isSettledRow);
+    if (!published.length) return null;
+    const last = Number(published[published.length - 1].total);
+    if (last === 0) return null;
+    const dir = last < 0 ? "out" : "in";
+    let n = 0;
+    for (let i = published.length - 1; i >= 0; i--) {
+      const v = Number(published[i].total);
+      if ((dir === "out" && v < 0) || (dir === "in" && v > 0)) n += 1;
+      else break;
+    }
+    if (n < 2) return null;
+    return { n, dir };
+  }
+
+  function renderFlowChart(rows) {
+    const days = flowWindow(rows);
+    if (!days.length) return "";
+    const published = days.filter(isSettledRow);
+    const maxOut = Math.max(0, ...published.map((r) => Math.min(0, Number(r.total))).map((v) => Math.abs(v)));
+    const maxIn = Math.max(0, ...published.map((r) => Math.max(0, Number(r.total))));
+    let zeroTop;
+    if (!maxIn && !maxOut) zeroTop = 50;
+    else if (!maxIn) zeroTop = FLOW_IN_PAD * 100;
+    else if (!maxOut) zeroTop = 100 - FLOW_IN_PAD * 100;
+    else zeroTop = Math.min(80, Math.max(20, (maxIn / (maxIn + maxOut)) * 100));
+    const outRoom = 100 - zeroTop;
+    const cols = days.map((row) => {
+      const pending = !isSettledRow(row);
+      if (pending) {
+        return `<div class="etf-flow-col is-pending" title="${esc(t("brief_etf_unpublished"))}">
+          <div class="etf-flow-track"><span class="etf-flow-slot" style="top:${zeroTop}%;height:18px"></span></div>
+        </div>`;
+      }
+      const v = Number(row.total);
+      if (v === 0) {
+        return `<div class="etf-flow-col is-flat">
+          <div class="etf-flow-track"></div>
+        </div>`;
+      }
+      const isOut = v < 0;
+      const style = isOut
+        ? `top:${zeroTop}%;height:${maxOut ? (Math.abs(v) / maxOut) * outRoom : 0}%;`
+        : `bottom:${100 - zeroTop}%;height:${maxIn ? (v / maxIn) * zeroTop : 0}%;`;
+      return `<div class="etf-flow-col">
+        <div class="etf-flow-track"><span class="etf-flow-bar ${isOut ? "is-out" : "is-in"}" style="${style}"></span></div>
+      </div>`;
+    }).join("");
+    const labels = days.map((row) => {
+      const pending = !isSettledRow(row);
+      return `<span class="${pending ? "is-pending" : ""}">${esc(dayNum(row))}</span>`;
+    }).join("");
+    const streak = publishedStreak(rows);
+    let streakHtml = "";
+    if (streak) {
+      const key = streak.dir === "out" ? "brief_etf_streak_out" : "brief_etf_streak_in";
+      streakHtml = `<p class="etf-flow-streak ${streak.dir === "in" ? "is-up" : ""}">${esc(t(key, { n: streak.n }))}</p>`;
+    }
+    return `<div class="etf-flow">
+      <div class="etf-flow-head">
+        <p class="etf-flow-legend"><span><i class="is-in"></i>${esc(t("brief_etf_inflow"))}</span><span><i class="is-out"></i>${esc(t("brief_etf_outflow"))}</span></p>
+      </div>
+      <div class="etf-flow-chart">
+        <span class="etf-flow-zero" style="top:${zeroTop}%"></span>
+        ${cols}
+      </div>
+      <p class="etf-flow-labels">${labels}</p>
+      ${streakHtml}
+    </div>`;
+  }
+
   function pickDay(asset) {
     const rows = (asset && asset.rows) || [];
     if (!rows.length) return null;
     const todayIso = (etfSnap && etfSnap.today_iso) || "";
     const today = rows.find((r) => r.date === todayIso) || rows[rows.length - 1];
-    const published = [...rows].reverse().find((r) => r.published);
-    return { today, published };
+    const published = [...rows].reverse().find(isSettledRow);
+    return { today, published, rows };
   }
 
   function moverList(row, limit) {
@@ -424,9 +516,12 @@
     } else {
       body = renderDayLine(day, false);
     }
+    const rows = (pair && pair.rows) || [];
+    const chart = renderFlowChart(rows);
     return `<article class="etf-card">
       <p class="etf-card-name">${esc(label)}</p>
       ${body || `<p class="etf-card-date">—</p>`}
+      ${chart}
     </article>`;
   }
 
@@ -570,6 +665,7 @@
         ${renderEtfCard(t("brief_etf_btc"), btc)}
         ${renderEtfCard(t("brief_etf_eth"), eth)}
       </div>
+      <p class="etf-flow-hint">${esc(t("brief_etf_flow_hint"))}</p>
       <p class="brief-source" data-etf-origin="${esc(etfOrigin)}">${esc(t("brief_etf_source"))} · ${esc(srcWhen)}</p>`;
     } else if (etfError) {
       etfBody = `<p class="etf-status">${esc(t("brief_etf_fail"))}</p>`;
