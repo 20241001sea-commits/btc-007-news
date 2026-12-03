@@ -3558,23 +3558,41 @@
     const ionqRow = (snap.rows || []).find((r) => r && r.symbol === "IONQUSDT" && r.last != null);
     const ionqEq = byEq.get("IONQ");
     const stocks = QUANTUM_TICKERS.map((ticker) => {
-      const row = byEq.get(ticker) || { ticker, name_en: ticker, name_zh: ticker, close: null, close_date: null };
+      const row = byEq.get(ticker) || { ticker, name_en: ticker, name_zh: ticker, close: null, close_date: null, last: null, session: null };
       const name = state.lang === "zh" ? (row.name_zh || row.name_en || ticker) : (row.name_en || row.name_zh || ticker);
-      const has = row.close != null && !Number.isNaN(Number(row.close));
+      const isRegular = row.session === "REGULAR";
+      const live = isRegular && row.last != null && !Number.isNaN(Number(row.last));
+      const closePx = row.close != null && !Number.isNaN(Number(row.close)) ? Number(row.close) : null;
+      // During regular hours, a missing in-session last stays empty — do not relabel the prior close as 收盘.
+      const px = live ? Number(row.last) : (isRegular ? null : closePx);
+      const has = px != null;
       const day = formatDayLabel(row.close_date);
-      const note = has && day ? t("tradfi_q_close_note", { d: day }) : t("tradfi_q_pending");
-      const chip = has ? `<span class="sess-chip sess-close" data-sess="CLOSED">${esc(t("tradfi_q_close"))}</span>` : "";
+      let note = t("tradfi_q_pending");
+      let chip = "";
+      if (live) {
+        note = t("tradfi_q_live_note");
+        chip = `<span class="sess-chip" data-sess="REGULAR">${esc(t("tradfi_sess_REGULAR"))}</span>`;
+      } else if (!isRegular && has && day) {
+        note = t("tradfi_q_close_note", { d: day });
+        chip = `<span class="sess-chip sess-close" data-sess="CLOSED">${esc(t("tradfi_q_close"))}</span>`;
+      } else if (!isRegular && has) {
+        note = t("tradfi_q_close_note", { d: day || "" });
+        chip = `<span class="sess-chip sess-close" data-sess="CLOSED">${esc(t("tradfi_q_close"))}</span>`;
+      }
       return `<article class="q-stock">
         <div class="row1"><span class="ticker">${esc(ticker)}</span>${chip}</div>
         <div class="co">${esc(name)}</div>
-        <div class="px${has ? " is-live" : ""}">${esc(has ? formatPrice(row.close) : "—")}</div>
+        <div class="px${has ? " is-live" : ""}">${esc(has ? formatPrice(px) : "—")}</div>
         <p class="q-wait">${esc(note)}</p>
       </article>`;
     }).join("");
 
     const close = ionqEq && ionqEq.close != null ? Number(ionqEq.close) : null;
     const closeDate = ionqEq && ionqEq.close_date;
-    const prem = ionqRow ? premiumPct(ionqRow.last, close) : null;
+    const ionqRegular = !!(ionqEq && ionqEq.session === "REGULAR");
+    const ionqLive = !!(ionqRegular && ionqEq.last != null && !Number.isNaN(Number(ionqEq.last)));
+    const sharePx = ionqLive ? Number(ionqEq.last) : (ionqRegular ? null : close);
+    const prem = ionqRow ? premiumPct(ionqRow.last, sharePx) : null;
     const chg = ionqRow ? ionqRow.change_24h : null;
     const fund = ionqRow ? formatFunding(ionqRow.funding) : "—";
     const settle = ionqRow && ionqRow.next_funding_ms ? t("tradfi_q_funding_at", { t: formatHktHour(ionqRow.next_funding_ms) }) : "";
@@ -3583,13 +3601,13 @@
       : "—";
     const premCls = prem == null ? "muted" : pctClass(prem);
     const premVal = prem == null ? "—" : formatPct(prem);
-    const vsSub = close != null && closeDate
-      ? t("tradfi_q_vs_close", { d: formatDayLabel(closeDate), p: formatPrice(close) })
-      : t("tradfi_q_pending");
+    let vsSub = t("tradfi_q_pending");
+    if (ionqLive && sharePx != null) vsSub = t("tradfi_q_vs_live", { p: formatPrice(sharePx) });
+    else if (!ionqRegular && close != null && closeDate) vsSub = t("tradfi_q_vs_close", { d: formatDayLabel(closeDate), p: formatPrice(close) });
     const metaKey = ionqRow && ionqRow.quote_host === "bybit" ? "tradfi_q_perp_meta_bybit" : "tradfi_q_perp_meta";
-    const stockSrc = close != null && closeDate
-      ? t("tradfi_q_source_stock", { d: formatDayLabel(closeDate) })
-      : t("tradfi_q_source_stock_none");
+    let stockSrc = t("tradfi_q_source_stock_none");
+    if (ionqLive && sharePx != null) stockSrc = t("tradfi_q_source_stock_live");
+    else if (!ionqRegular && close != null && closeDate) stockSrc = t("tradfi_q_source_stock", { d: formatDayLabel(closeDate) });
     let perpSrc;
     if (ionqRow) {
       const ex = ionqRow.quote_host === "bybit" ? "Bybit" : (state.lang === "zh" ? "币安 U 本位永续" : "Binance USDT-M perps");
