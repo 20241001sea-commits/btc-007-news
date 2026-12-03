@@ -1,8 +1,8 @@
 {
   "v": 1,
   "ok": true,
-  "checked_ms": 1796255767378,
-  "fetched_at": "2026-12-03 07:56 HKT",
+  "checked_ms": 1796270417784,
+  "fetched_at": "2026-12-03 12:00 HKT",
   "timezone": "Asia/Hong_Kong",
   "unit": "US$m",
   "today_iso": "2026-12-03",
@@ -24,26 +24,6 @@
       "BTC"
     ],
     "rows": [
-      {
-        "date": "2026-11-13",
-        "label": "13 Nov 2026",
-        "published": true,
-        "total": -185.4,
-        "flows": {
-          "IBIT": -143.5,
-          "FBTC": -41.9,
-          "BITB": 0.0,
-          "ARKB": 0.0,
-          "BTCO": 0.0,
-          "EZBC": 0.0,
-          "BRRR": 0.0,
-          "HODL": 0.0,
-          "BTCW": 0.0,
-          "MSBT": 0.0,
-          "GBTC": 0.0,
-          "BTC": 0.0
-        }
-      },
       {
         "date": "2026-11-16",
         "label": "16 Nov 2026",
@@ -267,18 +247,18 @@
       {
         "date": "2026-12-02",
         "label": "02 Dec 2026",
-        "published": true,
-        "total": -14.4,
+        "published": false,
+        "total": null,
         "flows": {
           "IBIT": null,
-          "FBTC": null,
+          "FBTC": -16.9,
           "BITB": -6.5,
           "ARKB": 0.0,
-          "BTCO": null,
-          "EZBC": null,
+          "BTCO": 0.0,
+          "EZBC": 0.0,
           "BRRR": null,
-          "HODL": null,
-          "BTCW": null,
+          "HODL": 0.0,
+          "BTCW": 0.0,
           "MSBT": 0.0,
           "GBTC": 0.0,
           "BTC": -7.9
@@ -301,25 +281,6 @@
       "ETH"
     ],
     "rows": [
-      {
-        "date": "2026-11-13",
-        "label": "13 Nov 2026",
-        "published": true,
-        "total": 2.3,
-        "flows": {
-          "ETHA": 0.0,
-          "ETHB": 0.0,
-          "FETH": 11.6,
-          "ETHW": 0.0,
-          "TETH": 0.0,
-          "ETHV": 0.0,
-          "QETH": 0.0,
-          "EZET": 0.0,
-          "MSSE": 0.0,
-          "ETHE": 0.0,
-          "ETH": -9.3
-        }
-      },
       {
         "date": "2026-11-16",
         "label": "16 Nov 2026",
@@ -532,17 +493,17 @@
       {
         "date": "2026-12-02",
         "label": "02 Dec 2026",
-        "published": true,
-        "total": -8.0,
+        "published": false,
+        "total": null,
         "flows": {
           "ETHA": null,
           "ETHB": null,
-          "FETH": null,
+          "FETH": 0.0,
           "ETHW": 0.0,
           "TETH": 0.0,
-          "ETHV": null,
-          "QETH": null,
-          "EZET": null,
+          "ETHV": 0.0,
+          "QETH": 0.0,
+          "EZET": 0.0,
           "MSSE": 0.0,
           "ETHE": 0.0,
           "ETH": -8.0
