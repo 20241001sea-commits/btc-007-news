@@ -4811,6 +4811,64 @@ html[data-theme="light"] {
   color: var(--text-faint);
 }
 
+
+/* Quantum shares + IONQ perp, under TradFi US stocks. Not on the first screen. */
+.q-group {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-strong, var(--line));
+}
+.q-group h3 { margin-bottom: 8px; color: var(--sand); }
+.q-kicker {
+  margin: 0 0 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.q-stocks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.q-stock {
+  padding: 9px 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  min-width: 0;
+}
+.q-stock .row1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.q-stock .ticker { font-weight: 700; font-size: 0.86rem; letter-spacing: 0.01em; }
+.q-stock .co { font-size: 0.68rem; color: var(--text-faint); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-stock .px { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; color: var(--text-faint); }
+.q-stock .px.is-live { color: var(--text); }
+.q-wait { margin: 4px 0 0; font-size: 0.64rem; color: var(--text-faint); }
+.q-perp {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 1.1fr) repeat(3, 1fr);
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in srgb, var(--accent-soft) 28%, var(--surface));
+}
+.q-perp-id { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.q-perp-id .title { font-weight: 700; font-size: 0.88rem; }
+.q-perp-id .meta { font-size: 0.66rem; color: var(--text-faint); line-height: 1.35; }
+.q-metric { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.q-metric .lab { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint); }
+.q-metric .val { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.15; }
+.q-metric .val.muted { color: var(--text-faint); }
+.q-metric .sub { font-size: 0.68rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.q-source { margin: 8px 0 0; font-size: 0.68rem; line-height: 1.45; color: var(--text-faint); }
+.sess-chip[data-sess="CLOSED"], .sess-chip.sess-close {
+  background: var(--surface-2);
+  color: var(--text-dim);
+}
+
 @media (max-width: 720px) {
   .tradfi-block { padding: 12px 10px 10px; margin-bottom: 12px; }
   .tradfi-head h2 { font-size: 1.05rem; }
@@ -4828,6 +4886,9 @@ html[data-theme="light"] {
   }
   .tradfi-ticker-label { padding: 0 8px 0 10px; font-size: 0.58rem; }
   .tradfi-ticker .ticker-item { padding: 5px 10px; }
+  .q-stocks { grid-template-columns: 1fr 1fr; }
+  .q-perp { grid-template-columns: 1fr 1fr; }
+  .q-perp-id { grid-column: 1 / -1; }
 }
 
 html[data-theme="light"] .tradfi-ticker {

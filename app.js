@@ -17,6 +17,8 @@
   const NEWS_LIMIT = 40;
   const POLL_MS = 1000;
   const TRADFI_FEED = "./.herenow/data/tradfi_feed?limit=5";
+  const TRADFI_FEED_FALLBACK = "./data/tradfi-feed.json";
+  const QUANTUM_TICKERS = ["IONQ", "RGTI", "QBTS", "QUBT"];
   const TRADFI_POLL_MS = 4000;
   const TRADFI_TAPE = ["XAUUSDT", "XAGUSDT", "CLUSDT", "NVDAUSDT", "TSLAUSDT", "AAPLUSDT"];
   const STATS_MS = 20000;
@@ -3389,6 +3391,10 @@
     return rows.filter((r) => r && r.symbol && r.last != null && tradfiMatchesQuery(r, q));
   }
 
+  function tradfiTableRows() {
+    return tradfiRowsFiltered().filter((r) => r.group !== "quantum");
+  }
+
   function parseTradfiFeed(data) {
     if (data && data.ok === true && Array.isArray(data.rows)) return data;
     const records = data && Array.isArray(data.records) ? data.records : [];
@@ -3402,13 +3408,23 @@
     return null;
   }
 
+  async function loadTradfiPayload(url) {
+    const joiner = url.includes("?") ? "&" : "?";
+    const res = await fetch(`${url}${joiner}t=${Date.now()}`, { cache: "no-cache" });
+    if (!res.ok) throw new Error("http");
+    const snap = parseTradfiFeed(await res.json());
+    if (!snap) throw new Error("shape");
+    return snap;
+  }
+
   async function fetchTradfiSnapshot() {
     try {
-      const joiner = TRADFI_FEED.includes("?") ? "&" : "?";
-      const res = await fetch(`${TRADFI_FEED}${joiner}t=${Date.now()}`, { cache: "no-cache" });
-      if (!res.ok) throw new Error("http");
-      const snap = parseTradfiFeed(await res.json());
-      if (!snap) throw new Error("shape");
+      let snap = null;
+      try {
+        snap = await loadTradfiPayload(TRADFI_FEED);
+      } catch {
+        snap = await loadTradfiPayload(TRADFI_FEED_FALLBACK);
+      }
       state.tradfi.snap = snap;
       state.tradfi.ok = true;
     } catch {
@@ -3479,11 +3495,144 @@
     return `<div class="tradfi-group"><h3>${esc(title)}</h3>${head}${body}</tbody></table></div></div>`;
   }
 
+  function formatDayLabel(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+    const [y, m, d] = iso.split("-").map(Number);
+    if (state.lang === "zh") return `${m} 月 ${d} 日`;
+    const date = new Date(Date.UTC(y, m - 1, d, 12));
+    if (state.lang === "en") {
+      return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(date);
+    }
+    return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", timeZone: "UTC" }).format(date);
+  }
+
+  function formatHktStamp(ts) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Hong_Kong",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date(ts));
+    const get = (type) => (parts.find((p) => p.type === type) || {}).value || "";
+    return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+  }
+
+  function formatHktHour(ts) {
+    if (!ts) return "";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Hong_Kong",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).format(new Date(ts));
+  }
+
+  function premiumPct(perp, close) {
+    if (perp == null || close == null || Number.isNaN(Number(perp)) || Number.isNaN(Number(close)) || Number(close) === 0) {
+      return null;
+    }
+    return ((Number(perp) - Number(close)) / Number(close)) * 100;
+  }
+
+  function equityByTicker(snap) {
+    const rows = snap && snap.equities && Array.isArray(snap.equities.rows) ? snap.equities.rows : [];
+    return new Map(rows.filter((r) => r && r.ticker).map((r) => [r.ticker, r]));
+  }
+
+  function quantumMatchesQuery(snap, q) {
+    if (!q) return true;
+    const blob = ["quantum", "量子", "ionq", "rgti", "qbts", "qubt", "rigetti", "d-wave", "ionqusdt"].join(" ");
+    if (blob.includes(q)) return true;
+    const eq = snap && snap.equities && Array.isArray(snap.equities.rows) ? snap.equities.rows : [];
+    return eq.some((r) => tradfiMatchesQuery({ symbol: r.ticker, base: r.ticker, name_en: r.name_en, name_zh: r.name_zh }, q));
+  }
+
+  function renderQuantumBlock(snap) {
+    if (!snap) return "";
+    const q = (state.marketsQuery || "").trim().toLowerCase();
+    if (!quantumMatchesQuery(snap, q)) return "";
+    const byEq = equityByTicker(snap);
+    const ionqRow = (snap.rows || []).find((r) => r && r.symbol === "IONQUSDT" && r.last != null);
+    const ionqEq = byEq.get("IONQ");
+    const stocks = QUANTUM_TICKERS.map((ticker) => {
+      const row = byEq.get(ticker) || { ticker, name_en: ticker, name_zh: ticker, close: null, close_date: null };
+      const name = state.lang === "zh" ? (row.name_zh || row.name_en || ticker) : (row.name_en || row.name_zh || ticker);
+      const has = row.close != null && !Number.isNaN(Number(row.close));
+      const day = formatDayLabel(row.close_date);
+      const note = has && day ? t("tradfi_q_close_note", { d: day }) : t("tradfi_q_pending");
+      const chip = has ? `<span class="sess-chip sess-close" data-sess="CLOSED">${esc(t("tradfi_q_close"))}</span>` : "";
+      return `<article class="q-stock">
+        <div class="row1"><span class="ticker">${esc(ticker)}</span>${chip}</div>
+        <div class="co">${esc(name)}</div>
+        <div class="px${has ? " is-live" : ""}">${esc(has ? formatPrice(row.close) : "—")}</div>
+        <p class="q-wait">${esc(note)}</p>
+      </article>`;
+    }).join("");
+
+    const close = ionqEq && ionqEq.close != null ? Number(ionqEq.close) : null;
+    const closeDate = ionqEq && ionqEq.close_date;
+    const prem = ionqRow ? premiumPct(ionqRow.last, close) : null;
+    const chg = ionqRow ? ionqRow.change_24h : null;
+    const fund = ionqRow ? formatFunding(ionqRow.funding) : "—";
+    const settle = ionqRow && ionqRow.next_funding_ms ? t("tradfi_q_funding_at", { t: formatHktHour(ionqRow.next_funding_ms) }) : "";
+    const pxInner = ionqRow
+      ? `${esc(formatPrice(ionqRow.last))}${chg != null ? ` <span class="${pctClass(chg)}" style="font-family:var(--font-ui);font-size:0.72rem;margin-left:4px">${esc(formatPct(chg))}</span>` : ""}`
+      : "—";
+    const premCls = prem == null ? "muted" : pctClass(prem);
+    const premVal = prem == null ? "—" : formatPct(prem);
+    const vsSub = close != null && closeDate
+      ? t("tradfi_q_vs_close", { d: formatDayLabel(closeDate), p: formatPrice(close) })
+      : t("tradfi_q_pending");
+    const metaKey = ionqRow && ionqRow.quote_host === "bybit" ? "tradfi_q_perp_meta_bybit" : "tradfi_q_perp_meta";
+    const stockSrc = close != null && closeDate
+      ? t("tradfi_q_source_stock", { d: formatDayLabel(closeDate) })
+      : t("tradfi_q_source_stock_none");
+    let perpSrc;
+    if (ionqRow) {
+      const ex = ionqRow.quote_host === "bybit" ? "Bybit" : (state.lang === "zh" ? "币安 U 本位永续" : "Binance USDT-M perps");
+      perpSrc = t("tradfi_q_source_perp", { ex, t: formatHktStamp(snap.checked_ms || Date.now()) });
+    } else {
+      perpSrc = t("tradfi_q_source_perp_none");
+    }
+    const source = `${stockSrc}${perpSrc}${t("tradfi_q_advice")}`;
+
+    return `<div class="tradfi-group q-group">
+      <h3>${esc(t("tradfi_group_quantum"))}</h3>
+      <p class="q-kicker">${esc(t("tradfi_q_kicker"))}</p>
+      <div class="q-stocks">${stocks}</div>
+      <div class="q-perp" id="tradfi-ionq-perp">
+        <div class="q-perp-id">
+          <div class="title">${esc(t("tradfi_q_perp_title"))}</div>
+          <div class="meta">${esc(t(metaKey))}</div>
+        </div>
+        <div class="q-metric">
+          <span class="lab">${esc(t("tradfi_q_price"))}</span>
+          <span class="val${ionqRow ? "" : " muted"}">${pxInner}</span>
+          <span class="sub">${esc(t("tradfi_q_24h"))}</span>
+        </div>
+        <div class="q-metric">
+          <span class="lab">${esc(t("tradfi_q_funding"))}</span>
+          <span class="val">${esc(fund)}</span>
+          <span class="sub">${esc(settle)}</span>
+        </div>
+        <div class="q-metric">
+          <span class="lab">${esc(t("tradfi_q_vs"))}</span>
+          <span class="val ${premCls}">${esc(premVal)}</span>
+          <span class="sub">${esc(vsSub)}</span>
+        </div>
+      </div>
+      <p class="q-source">${esc(source)}</p>
+    </div>`;
+  }
+
   function renderTradfiBlock() {
     const el = $("tradfi-block");
     if (!el) return;
     const snap = state.tradfi.snap;
-    const rows = tradfiRowsFiltered();
+    const rows = tradfiTableRows();
     const sub = state.lang === "zh" ? t("tradfi_title_zh") : t("tradfi_title_zh");
     const titleMain = t("tradfi_title");
     const titleSub = titleMain === sub ? "" : `<span class="tradfi-title-sub">${esc(sub)}</span>`;
@@ -3491,15 +3640,16 @@
       ? `<span class="tradfi-updated">${esc(t("tradfi_updated", { t: formatClock(snap.checked_ms) }))}</span>`
       : "";
     const head = `<div class="tradfi-head"><h2 id="tradfi-heading">${esc(titleMain)}${titleSub}</h2>${updated}</div>`;
+    const quantum = renderQuantumBlock(snap);
     let body;
     if (!snap || !state.tradfi.ok && !(snap && snap.rows && snap.rows.length)) {
-      body = `<p class="tradfi-empty">${esc(t("tradfi_empty"))}</p>`;
-    } else if (!rows.length) {
+      body = quantum || `<p class="tradfi-empty">${esc(t("tradfi_empty"))}</p>`;
+    } else if (!rows.length && !quantum) {
       body = `<p class="tradfi-empty">${esc(t("tradfi_empty"))}</p>`;
     } else {
       const comm = rows.filter((r) => r.group === "commodity");
       const us = rows.filter((r) => r.group === "us");
-      body = renderTradfiGroup(t("tradfi_group_commodity"), comm) + renderTradfiGroup(t("tradfi_group_us"), us);
+      body = renderTradfiGroup(t("tradfi_group_commodity"), comm) + renderTradfiGroup(t("tradfi_group_us"), us) + quantum;
     }
     const note = `<p class="tradfi-note">${esc(t("tradfi_disclaimer"))}</p>`;
     el.innerHTML = head + note + body;
@@ -3510,10 +3660,11 @@
     if (state.view !== "markets") goMarkets(true);
     requestAnimationFrame(() => {
       const row = document.querySelector(`#tradfi-block tr[data-tradfi-sym="${CSS.escape(symbol)}"]`);
-      if (row) {
-        row.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
-        row.classList.add("is-flash");
-        setTimeout(() => row.classList.remove("is-flash"), 1200);
+      const target = row || (symbol === "IONQUSDT" ? document.querySelector("#tradfi-ionq-perp") : null);
+      if (target) {
+        target.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+        target.classList.add("is-flash");
+        setTimeout(() => target.classList.remove("is-flash"), 1200);
       }
     });
   }
