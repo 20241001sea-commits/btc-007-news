@@ -402,9 +402,12 @@
           `<li class="${esc(netClass(v, false))}">${esc(k)} ${esc(fmtFlow(v, false))}</li>`
         ).join("")}</ul>`
       : "";
-    return `<div class="etf-day">
+    if (unpublished) {
+      return `<p class="etf-card-unpub"><span class="etf-status-tag">${esc(dateLabel)} · ${esc(sub)}</span></p>`;
+    }
+    return `<div class="etf-day is-settled">
       <p class="etf-card-date">${esc(dateLabel)} · ${esc(sub)}</p>
-      <p class="etf-card-net ${esc(netClass(net, unpublished))}">${esc(fmtFlow(net, unpublished))}<span class="etf-card-unit">${esc(t("brief_etf_unit"))}</span></p>
+      <p class="etf-card-net ${esc(netClass(net, false))}">${esc(fmtFlow(net, false))}<span class="etf-card-unit">${esc(t("brief_etf_unit"))}</span></p>
       ${moversHtml}
     </div>`;
   }
@@ -416,7 +419,7 @@
     let body;
     if (todayUnpub) {
       const todayLabel = (day && (day.label || day.date)) || "—";
-      body = `<p class="etf-card-unpub">${esc(todayLabel)} · ${esc(t("brief_etf_unpublished"))}</p>`;
+      body = renderDayLine(day || { label: todayLabel }, true);
       if (pub && (!day || pub.date !== day.date)) body += renderDayLine(pub, false);
     } else {
       body = renderDayLine(day, false);

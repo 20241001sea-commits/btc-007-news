@@ -524,9 +524,36 @@ body.is-briefing-home #sponsor-dock {
 }
 
 .etf-card-unpub {
-  margin: 0.15rem 0 0.55rem;
+  margin: 0.28rem 0 0;
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.etf-status-tag {
+  display: inline-block;
+  max-width: 100%;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: 999px;
+  padding: 0.08rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.etf-card-unpub + .etf-day.is-settled {
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.etf-day.is-settled .etf-card-date {
+  margin: 0;
+}
+
+.etf-day.is-settled .etf-card-net {
+  margin-top: 0.08rem;
 }
 
 .briefing {
