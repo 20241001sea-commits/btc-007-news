@@ -814,3 +814,63 @@ body.is-briefing-home #sponsor-dock {
   }
   #sponsor-strip .sponsor-unit .sponsor-go { grid-area: go; align-self: center; }
 }
+
+/* Desktop (Sea, 9 Dec 22:45): the three ads sit side by side again when the
+   column is wide enough (homepage center column from ~1200px viewport, and
+   the full-width strip on other views). Each ad gets an equal share; its CTA
+   wraps onto a second line instead of being cut with an ellipsis. */
+@container (min-width: 380px) {
+  .brief-sponsor-slot #sponsor-strip,
+  .brief-sponsor-slot #sponsor-strip.is-brief-inline {
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .brief-sponsor-slot #sponsor-strip .sponsor-row-label {
+    align-self: center;
+    margin: 0 0.15rem 0 0.55rem;
+  }
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit,
+  .brief-sponsor-slot #sponsor-strip.is-brief-inline .sponsor-unit {
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    padding: 0.3rem 0.5rem;
+  }
+}
+@media (min-width: 1000px) {
+  #sponsor-strip:not(.is-brief-inline) {
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  #sponsor-strip:not(.is-brief-inline) .sponsor-row-label {
+    align-self: center;
+    margin: 0 0.15rem 0 0.55rem;
+  }
+  #sponsor-strip:not(.is-brief-inline) .sponsor-unit {
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+/* Desktop side-by-side polish: Derouter's text is the longest, so it gets a
+   bigger share; inside each ad the logo + brand + chevron sit on the first
+   line and the CTA runs underneath across the ad's full width. */
+@container (min-width: 380px) {
+  .brief-sponsor-slot #sponsor-strip,
+  .brief-sponsor-slot #sponsor-strip.is-brief-inline {
+    grid-template-columns: auto minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit,
+  .brief-sponsor-slot #sponsor-strip.is-brief-inline .sponsor-unit {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo brand go"
+      "cta cta go";
+    row-gap: 0.1rem;
+    align-content: center;
+  }
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit .sponsor-logo { grid-area: logo; }
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit .sponsor-brand { grid-area: brand; }
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit .sponsor-cta { grid-area: cta; overflow-wrap: break-word; }
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit .sponsor-go { grid-area: go; align-self: center; }
+}
