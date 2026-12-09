@@ -742,3 +742,75 @@ body.is-briefing-home #sponsor-dock {
 }
 
 .etf-live-tag { display: inline-block; margin-left: 0.35rem; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.66rem; font-weight: 650; vertical-align: middle; color: var(--up); background: var(--up-soft); }
+
+/* Responsive 推广 ads (Sea, 9 Dec): when the column is too narrow for three
+   ads side by side with their full text, stack them as three equal
+   full-width rows under the 推广 label. The center column is never wide
+   enough for all three full texts in one row, so this applies at every
+   width. Ad copy unchanged. */
+.brief-sponsor-slot, #sponsor-dock { container-type: inline-size; }
+/* Applies at every container width. */
+  #sponsor-strip,
+  #sponsor-strip.is-brief-inline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+    row-gap: 0;
+  }
+  #sponsor-strip .sponsor-row-label {
+    justify-self: start;
+    margin: 0.4rem 0 0.15rem 0.6rem;
+  }
+  #sponsor-strip .sponsor-unit,
+  #sponsor-strip.is-brief-inline .sponsor-unit {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    justify-self: stretch;
+    align-items: center;
+    column-gap: 0.4rem;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 36px;
+    padding: 0.3rem 0.7rem 0.3rem 0.6rem;
+    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  #sponsor-strip .sponsor-unit .sponsor-cta {
+    width: auto;
+    max-width: 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    text-wrap: pretty;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    line-break: auto;
+    min-width: 0;
+  }
+  #sponsor-strip .sponsor-unit .sponsor-cta.is-too-small { visibility: visible; }
+  #sponsor-strip .sponsor-go { justify-self: end; }
+  .brief-sponsor-slot::before,
+  .brief-sponsor-slot::after { display: none; }
+
+/* Very narrow column (tablet 768-880, where the 3-column board squeezes the
+   center): logo + brand + chevron on the first line, the full CTA on its own
+   line below, left-aligned with the logo. */
+@container (max-width: 280px) {
+  #sponsor-strip .sponsor-unit,
+  #sponsor-strip.is-brief-inline .sponsor-unit {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo brand go"
+      "cta cta go";
+    row-gap: 0.1rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+  #sponsor-strip .sponsor-unit .sponsor-logo { grid-area: logo; }
+  #sponsor-strip .sponsor-unit .sponsor-brand { grid-area: brand; }
+  #sponsor-strip .sponsor-unit .sponsor-cta {
+    grid-area: cta;
+    overflow-wrap: break-word;
+  }
+  #sponsor-strip .sponsor-unit .sponsor-go { grid-area: go; align-self: center; }
+}
