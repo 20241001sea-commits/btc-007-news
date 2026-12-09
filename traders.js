@@ -248,7 +248,13 @@
   let built = false, active = false, timer = null, order = [];
 
   function ordered() {
-    return [...traders.values()].filter((s) => s.snap && s.snap.rank).sort((a, b) => a.snap.rank - b.snap.rank);
+    const all = [...traders.values()].filter((s) => s.snap && s.snap.rank);
+    // only the newest ranking batch (lb.ms), one row per rank
+    const msOf = (s) => (s.snap.lb && s.snap.lb.ms) || 0;
+    const latest = all.reduce((m, s) => Math.max(m, msOf(s)), 0);
+    const batch = all.filter((s) => !latest || latest - msOf(s) < 120000).sort((a, b) => a.snap.rank - b.snap.rank || msOf(b) - msOf(a) || b.checked - a.checked);
+    const seen = new Set();
+    return batch.filter((s) => (seen.has(s.snap.rank) ? false : (seen.add(s.snap.rank), true)));
   }
   function applyRecord(d, rec) {
     const addr = d.trader;
