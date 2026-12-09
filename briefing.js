@@ -377,6 +377,11 @@
   const FLOW_WINDOW = 8;
   const FLOW_IN_PAD = 0.14;
 
+  function etfTodayLive() {
+    if (!etfSnap || !etfSnap.ok || !etfSnap.today_iso) return false;
+    return ["btc", "eth"].some((k) => ((etfSnap[k] && etfSnap[k].rows) || []).some((r) => r.date === etfSnap.today_iso && isSettledRow(r)));
+  }
+
   function isSettledRow(row) {
     return !!(row && row.published === true && row.total != null && !Number.isNaN(Number(row.total)));
   }
@@ -674,7 +679,7 @@
       <div id="brief-sponsor-slot" class="brief-sponsor-slot"></div>
       <section class="brief-panel" id="etf-panel" data-etf-origin="${esc(etfOrigin)}" aria-labelledby="etf-heading">
         <div class="brief-panel-head">
-          <h2 id="etf-heading">${esc(t("brief_etf_title"))}</h2>
+          <h2 id="etf-heading">${esc(t("brief_etf_title"))}${etfTodayLive() ? ` <span class="etf-live-tag">${esc(t("brief_etf_live"))}</span>` : ""}</h2>
         </div>
         ${etfBody}
       </section>

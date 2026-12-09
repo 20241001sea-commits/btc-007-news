@@ -740,3 +740,5 @@ body.is-briefing-home #sponsor-dock {
     flex: none;
   }
 }
+
+.etf-live-tag { display: inline-block; margin-left: 0.35rem; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.66rem; font-weight: 650; vertical-align: middle; color: var(--up); background: var(--up-soft); }
