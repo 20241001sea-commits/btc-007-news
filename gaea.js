@@ -26,7 +26,7 @@
       ev_commit: "新提交", ev_deploy_ok: "部署成功", ev_deploy_failed: "部署失败", ev_deploy: "部署中",
       ev_site_changed: "页面内容变化", ev_site_down: "页面异常", ev_site_up: "页面恢复", ev_release: "新版本",
       checked: "{r} 检查", stale: "数据延迟，上次检查 {r}", limited: "GitHub 限流中，显示上次数据",
-      source: "来源：GitHub 公开仓库与官方域名，约每 10 分钟检查一次，时间为香港时间（HKT）。这不是投资建议。",
+      source: "来源：GitHub 公开仓库与官方域名，约每 2 分钟检查一次，时间为香港时间（HKT）。这不是投资建议。",
       just_now: "刚刚", m_ago: "{n} 分钟前", h_ago: "{n} 小时前", d_ago: "{n} 天前", mo_ago: "{n} 个月前", y_ago: "{n} 年前",
       open_repo: "在 GitHub 打开仓库", open_site: "打开官网", aria: "GAEA 项目监控"
     },
@@ -40,7 +40,7 @@
       ev_commit: "New commit", ev_deploy_ok: "Deploy succeeded", ev_deploy_failed: "Deploy failed", ev_deploy: "Deploying",
       ev_site_changed: "Page content changed", ev_site_down: "Page down", ev_site_up: "Page back up", ev_release: "New release",
       checked: "Checked {r}", stale: "Data is delayed, last checked {r}", limited: "GitHub is rate limiting; showing the last data",
-      source: "Source: public GitHub repositories and the official domains, checked about every 10 minutes. Times are Hong Kong time (HKT). Not investment advice.",
+      source: "Source: public GitHub repositories and the official domains, checked about every 2 minutes. Times are Hong Kong time (HKT). Not investment advice.",
       just_now: "just now", m_ago: "{n} min ago", h_ago: "{n} h ago", d_ago: "{n} d ago", mo_ago: "{n} mo ago", y_ago: "{n} y ago",
       open_repo: "Open repository on GitHub", open_site: "Open site", aria: "GAEA project watch"
     },
@@ -54,7 +54,7 @@
       ev_commit: "새 커밋", ev_deploy_ok: "배포 성공", ev_deploy_failed: "배포 실패", ev_deploy: "배포 중",
       ev_site_changed: "페이지 내용 변경", ev_site_down: "페이지 이상", ev_site_up: "페이지 복구", ev_release: "새 릴리스",
       checked: "{r} 확인", stale: "데이터 지연, 마지막 확인 {r}", limited: "GitHub 요청 제한 중, 마지막 데이터를 표시합니다",
-      source: "출처: GitHub 공개 저장소와 공식 도메인, 약 10분마다 확인합니다. 시간은 홍콩 시간(HKT)입니다. 투자 조언이 아닙니다.",
+      source: "출처: GitHub 공개 저장소와 공식 도메인, 약 2분마다 확인합니다. 시간은 홍콩 시간(HKT)입니다. 투자 조언이 아닙니다.",
       just_now: "방금", m_ago: "{n}분 전", h_ago: "{n}시간 전", d_ago: "{n}일 전", mo_ago: "{n}개월 전", y_ago: "{n}년 전",
       open_repo: "GitHub에서 저장소 열기", open_site: "사이트 열기", aria: "GAEA 프로젝트 모니터"
     },
@@ -68,7 +68,7 @@
       ev_commit: "Yeni commit", ev_deploy_ok: "Dağıtım başarılı", ev_deploy_failed: "Dağıtım başarısız", ev_deploy: "Dağıtılıyor",
       ev_site_changed: "Sayfa içeriği değişti", ev_site_down: "Sayfa sorunlu", ev_site_up: "Sayfa düzeldi", ev_release: "Yeni sürüm",
       checked: "{r} kontrol edildi", stale: "Veri gecikmeli, son kontrol {r}", limited: "GitHub hız sınırı uyguluyor; son veriler gösteriliyor",
-      source: "Kaynak: herkese açık GitHub depoları ve resmi alan adları, yaklaşık 10 dakikada bir kontrol edilir. Saatler Hong Kong saatidir (HKT). Yatırım tavsiyesi değildir.",
+      source: "Kaynak: herkese açık GitHub depoları ve resmi alan adları, yaklaşık 2 dakikada bir kontrol edilir. Saatler Hong Kong saatidir (HKT). Yatırım tavsiyesi değildir.",
       just_now: "az önce", m_ago: "{n} dk önce", h_ago: "{n} sa önce", d_ago: "{n} gün önce", mo_ago: "{n} ay önce", y_ago: "{n} yıl önce",
       open_repo: "Depoyu GitHub’da aç", open_site: "Siteyi aç", aria: "GAEA proje izleme"
     },
@@ -82,7 +82,7 @@
       ev_commit: "Новый коммит", ev_deploy_ok: "Деплой успешен", ev_deploy_failed: "Деплой не удался", ev_deploy: "Идёт деплой",
       ev_site_changed: "Контент страницы изменился", ev_site_down: "Страница недоступна", ev_site_up: "Страница восстановлена", ev_release: "Новый релиз",
       checked: "Проверено {r}", stale: "Данные запаздывают, последняя проверка {r}", limited: "GitHub ограничивает запросы; показаны последние данные",
-      source: "Источник: публичные репозитории GitHub и официальные домены, проверка примерно раз в 10 минут. Время гонконгское (HKT). Не является инвестиционной рекомендацией.",
+      source: "Источник: публичные репозитории GitHub и официальные домены, проверка примерно раз в 2 минуты. Время гонконгское (HKT). Не является инвестиционной рекомендацией.",
       just_now: "только что", m_ago: "{n} мин назад", h_ago: "{n} ч назад", d_ago: "{n} дн назад", mo_ago: "{n} мес назад", y_ago: "{n} г назад",
       open_repo: "Открыть репозиторий на GitHub", open_site: "Открыть сайт", aria: "Мониторинг проекта GAEA"
     }
