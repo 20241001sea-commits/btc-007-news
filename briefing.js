@@ -633,9 +633,6 @@
       return;
     }
 
-    const verdict = autoVerdict();
-    const verdictText = verdict === "watch" ? t("brief_verdict_watch") : t("brief_verdict_clear");
-    const note = verdict === "watch" ? t("brief_verdict_note_watch") : t("brief_verdict_note_clear");
     const closes = lastAndNextClose(new Date());
     const planFoot = t("brief_plan_footnote", {
       last: formatClose(closes.last),
@@ -674,11 +671,6 @@
     }
 
     root.innerHTML = `
-      <div class="brief-lede">
-        <p class="brief-kicker">${esc(t("brief_kicker"))}</p>
-        <p class="brief-verdict" id="brief-verdict" data-state="${esc(verdict)}">${esc(verdictText)}</p>
-        <p class="brief-note">${esc(note)}</p>
-      </div>
       <div id="brief-sponsor-slot" class="brief-sponsor-slot"></div>
       <section class="brief-panel" id="etf-panel" data-etf-origin="${esc(etfOrigin)}" aria-labelledby="etf-heading">
         <div class="brief-panel-head">
