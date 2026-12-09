@@ -156,5 +156,6 @@ body.is-briefing-home .gaea-watch { display: block; }
 }
 @media (max-width: 480px) {
   .gaea-domain { display: none; }
+  .gaea-agolbl { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gaea-caret { transition: none; } }

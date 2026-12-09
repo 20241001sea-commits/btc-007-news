@@ -225,6 +225,7 @@
     const stateKey = repo.status || (dep && dep.state) || "unknown";
     const hot = hotInfo(repo, events, now);
     const last = lastChangeMs(repo, events);
+    const depMs = repo.deploy && num(repo.deploy.t) != null ? repo.deploy.t : last;
     const open = manual[repo.id] != null ? manual[repo.id] : hot.hot;
     const id = "gaea-d-" + repo.id;
 
@@ -255,7 +256,7 @@
         </span>
         <span class="gaea-st"><span class="sr-only">${esc(t("deploy"))} </span>${statusChip(stateKey)}</span>
         <span class="gaea-st"><span class="sr-only">${esc(t("page"))} </span>${pageChip(site)}</span>
-        <span class="gaea-ago" title="${esc(last != null ? hkt(last) : "")}">${esc(last != null ? rel(last, now) : "—")}</span>
+        <span class="gaea-ago" title="${esc(depMs != null ? t("deploy_at", { t: hkt(depMs) }) + " · " + rel(depMs, now) : "")}"><span class="gaea-agolbl">${esc(t("deploy"))} </span>${esc(depMs != null ? hkt(depMs).replace(/ HKT$/, "") : "—")}</span>
       </button>
       <span class="gaea-ghwrap">${gh ? `<a class="gaea-gh" href="https://github.com/${esc(gh)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("open_repo"))}" title="${esc(t("open_repo"))}"><span class="gaea-ghtxt">GitHub</span><svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M3.5 1.5h7v7M10.5 1.5l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>` : ""}</span>
       <div class="gaea-detail" id="${id}"${open ? "" : " hidden"}>
