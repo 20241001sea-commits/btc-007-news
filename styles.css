@@ -5068,3 +5068,14 @@ html[data-theme="light"] .tradfi-block {
     animation: none !important;
   }
 }
+
+/* Mobile 行情: crypto first, TradFi after it (Sea, 9 Dec). Desktop order unchanged. */
+@media (max-width: 720px) {
+  #view-markets { display: flex; flex-direction: column; }
+  #view-markets > .markets-head,
+  #view-markets > .markets-stats { order: 0; }
+  #view-markets > .markets-chapter,
+  #view-markets > .matrix-block,
+  #view-markets > .markets-table-wrap { order: 1; }
+  #view-markets > .tradfi-block { order: 2; }
+}
