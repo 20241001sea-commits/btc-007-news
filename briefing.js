@@ -488,11 +488,11 @@
     return entries;
   }
 
-  function renderDayLine(row, unpublished) {
+  function renderDayLine(row, unpublished, statusKey) {
     if (!row) return "";
     const net = unpublished ? null : row.total;
     const dateLabel = row.label || row.date || "—";
-    const sub = unpublished ? t("brief_etf_unpublished") : t("brief_etf_published");
+    const sub = unpublished ? t("brief_etf_unpublished") : t(statusKey || "brief_etf_published");
     const movers = unpublished ? [] : moverList(row, 4);
     const moversHtml = movers.length
       ? `<ul class="etf-movers">${movers.map(([k, v]) =>
@@ -509,15 +509,24 @@
     </div>`;
   }
 
+  function pendingTodayLabel(pair) {
+    const day = pair && pair.today;
+    const pub = pair && pair.published;
+    if (!day || isSettledRow(day)) return "";
+    if (pub && pub.date === day.date) return "";
+    return day.label || day.date || "";
+  }
+
   function renderEtfCard(label, pair) {
     const day = pair && pair.today;
     const pub = pair && pair.published;
-    const todayUnpub = !day || !day.published;
+    const todayUnpub = !day || !isSettledRow(day);
     let body;
     if (todayUnpub) {
-      const todayLabel = (day && (day.label || day.date)) || "—";
-      body = renderDayLine(day || { label: todayLabel }, true);
-      if (pub && (!day || pub.date !== day.date)) body += renderDayLine(pub, false);
+      // Lead with the latest published day. The empty "today · unpublished"
+      // pill used to sit above it and read like the headline date.
+      if (pub) body = renderDayLine(pub, false, "brief_etf_latest");
+      else body = "";
     } else {
       body = renderDayLine(day, false);
     }
@@ -663,7 +672,11 @@
       const btc = pickDay(etfSnap.btc);
       const eth = pickDay(etfSnap.eth);
       const srcWhen = etfSnap.fetched_at || "";
-      etfBody = `<div class="etf-grid">
+      const pendingLabel = pendingTodayLabel(btc) || pendingTodayLabel(eth);
+      const waitHtml = pendingLabel
+        ? `<p class="etf-wait">${esc(t("brief_etf_wait", { date: pendingLabel }))}</p>`
+        : "";
+      etfBody = `${waitHtml}<div class="etf-grid">
         ${renderEtfCard(t("brief_etf_btc"), btc)}
         ${renderEtfCard(t("brief_etf_eth"), eth)}
       </div>

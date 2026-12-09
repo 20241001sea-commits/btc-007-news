@@ -874,3 +874,11 @@ body.is-briefing-home #sponsor-dock {
   .brief-sponsor-slot #sponsor-strip .sponsor-unit .sponsor-cta { grid-area: cta; overflow-wrap: break-word; }
   .brief-sponsor-slot #sponsor-strip .sponsor-unit .sponsor-go { grid-area: go; align-self: center; }
 }
+
+/* ETF: when today's flow is not out yet, one quiet note under the title. */
+.etf-wait {
+  margin: 0.35rem 0 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
