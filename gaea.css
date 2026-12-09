@@ -140,7 +140,8 @@ body.is-briefing-home .gaea-watch { display: block; }
     min-height: 34px;
     padding: 0.15rem 0;
   }
-  .gaea-caret { margin-right: 0; }
+  .gaea-caret { margin-right: 4px; }
+  .gaea-row.is-hot .gaea-domain { display: none; }
   .gaea-id { gap: 0.3rem; }
   .gaea-chip { padding: 0.2rem 0.38rem; gap: 0.22rem; font-size: 0.68rem; }
   .gaea-ago { font-size: 0.7rem; }
@@ -153,8 +154,7 @@ body.is-briefing-home .gaea-watch { display: block; }
   .gaea-events li > * { display: inline; margin-right: 0.45rem; }
   .gaea-ev-d { white-space: normal; }
 }
-@media (max-width: 359px) {
+@media (max-width: 480px) {
   .gaea-domain { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gaea-caret { transition: none; } }
-  .gaea-row.is-hot .gaea-domain { display: none; }
