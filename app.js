@@ -32,7 +32,6 @@
   const HK_TZ = "Asia/Hong_Kong";
   const KOL_CHANNEL = "kol-trading";
   const TRADER_CHANNEL = "trader-leaderboard";
-  const PAPER_CHANNEL = "paper-leaderboard";
   const I18N = window.BITXSEA_I18N || {};
   const CHANNELS = window.BITXSEA_CHANNELS || [];
   const CHANNEL_MAP = Object.fromEntries(CHANNELS.map((c) => [c.key, c]));
@@ -761,18 +760,13 @@
     return state.channel === TRADER_CHANNEL;
   }
 
-  function isPaperChannel() {
-    return state.channel === PAPER_CHANNEL;
-  }
-
   function isHomeBriefing() {
     return state.view === "feed"
       && (!state.channel || state.channel === "all")
       && !state.query
       && !state.coin
       && !isKolChannel()
-      && !isTraderChannel()
-      && !isPaperChannel();
+      && !isTraderChannel();
   }
 
   function syncKol() {
@@ -786,16 +780,11 @@
     const tBox = $("trader-view");
     if (tBox) tBox.hidden = !tOn;
     if (window.BTC007_TRADERS) window.BTC007_TRADERS.setActive(tOn);
-    const pOn = state.view === "feed" && isPaperChannel();
-    document.body.dataset.paper = pOn ? "1" : "";
-    const pBox = $("paper-view");
-    if (pBox) pBox.hidden = !pOn;
-    if (window.BTC007_PAPER) window.BTC007_PAPER.setActive(pOn);
   }
 
   async function pollNews() {
     if (document.hidden) return;
-    if (isKolChannel() || isTraderChannel() || isPaperChannel()) return;
+    if (isKolChannel() || isTraderChannel()) return;
     if (Date.now() < state.newsPauseUntil) return;
     try {
       const res = await fetchNewsPath(`/news?${newsParams()}`);
@@ -1015,7 +1004,7 @@
     state.hasMore = true;
     updateNewChip();
     $("feed").innerHTML = `<div class="empty"><p>${esc(t("loading"))}</p></div>`;
-    if (isKolChannel() || isTraderChannel() || isPaperChannel()) return;
+    if (isKolChannel() || isTraderChannel()) return;
     if (refetch) pollNews();
   }
 
@@ -1076,7 +1065,6 @@
       alpha: '<path d="M8 2.2v3M8 10.8v3M2.2 8h3M10.8 8h3"/><circle cx="8" cy="8" r="1.7"/>',
       "kol-trading": '<circle cx="5.8" cy="5.2" r="2"/><path d="M2.3 13c.4-2.5 1.8-3.7 3.5-3.7s3.1 1.2 3.5 3.7"/><path d="M10.3 5.3h3.5M12.2 3.5l2.1 1.8-2.1 1.8"/>',
       "trader-leaderboard": '<path d="M5.2 2.8h5.6v3.3c0 1.85-1.25 3.1-2.8 3.1S5.2 7.95 5.2 6.1z"/><path d="M5.2 4.2H3.5V5.7c0 1 .8 1.8 2 1.8"/><path d="M10.8 4.2h1.7V5.7c0 1-.8 1.8-2 1.8"/><path d="M8 9.3v1.7M6.3 13h3.4M6.8 11h2.4"/>',
-      "paper-leaderboard": '<path d="M4.3 2.5h5.3L12 5.1v8.4H4.3z"/><path d="M9.5 2.5V5h2.5"/><path d="M6 8.2h4M6 10.6h2.6"/>',
       tradfi: '<path d="M3 13h10M8 2.8L3.4 7.2h9.2L8 2.8z"/><path d="M4.3 7.2V13M11.7 7.2V13M6.6 9.3v3.7M9.4 9.3v3.7"/>',
       binance: '<path d="M3.6 7h2.6l5.2-3.1v8.2L6.2 9H3.6z"/><path d="M6.3 9.4c.45 1 .45 2.05 0 3"/>',
       korea: '<circle cx="8" cy="8" r="5.1"/><circle cx="8" cy="8" r="2.15"/><path d="M8 8l3.4-2.5"/>',

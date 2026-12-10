@@ -11,7 +11,7 @@
   const NOTICE_CHANNELS = new Set(["binance", "tier2", "tier3", "korea", "earn"]);
   const EXCLUDE_CHANNELS = new Set([
     "pricechange", "oi", "major", "cz",
-    "kol-trading", "trader-leaderboard", "paper-leaderboard",
+    "kol-trading", "trader-leaderboard",
     "tradfi", "tfmoves", "alpha"
   ]);
   const MAJOR_COINS = new Set(["BTC", "ETH", "BITCOIN", "ETHEREUM", "WBTC", "WETH"]);

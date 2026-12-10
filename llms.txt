@@ -20,7 +20,6 @@ Channel views use the `?ch=` query on the same site:
 - [币安 Alpha / Binance Alpha](https://polite-lotus-yhf8.here.now/?ch=alpha)
 - [KOL带单 / KOL Trades](https://polite-lotus-yhf8.here.now/?ch=kol-trading)
 - [Hype 交易员盈利TOP10 / Hype Top 10 Traders by PnL](https://polite-lotus-yhf8.here.now/?ch=trader-leaderboard)
-- [Paper 交易员盈利TOP10 / Paper Top 10 Traders by PnL](https://polite-lotus-yhf8.here.now/?ch=paper-leaderboard)
 - [财经 / TradFi](https://polite-lotus-yhf8.here.now/?ch=tradfi)
 - [币安公告 / Binance](https://polite-lotus-yhf8.here.now/?ch=binance)
 - [韩所监控 / Korean Exchanges](https://polite-lotus-yhf8.here.now/?ch=korea)
