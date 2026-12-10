@@ -226,7 +226,7 @@
     const hot = hotInfo(repo, events, now);
     const last = lastChangeMs(repo, events);
     const depMs = repo.deploy && num(repo.deploy.t) != null ? repo.deploy.t : last;
-    const open = manual[repo.id] != null ? manual[repo.id] : hot.hot;
+    const open = manual[repo.id] === true; // collapsed by default, even when the row is hot
     const id = "gaea-d-" + repo.id;
 
     const sha = c && SHA_RE.test(c.sha || "") ? c.sha.slice(0, 7) : "";

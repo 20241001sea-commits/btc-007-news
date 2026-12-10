@@ -1,7 +1,7 @@
 /* GAEA Watch — slim project monitor at the very top of the homepage.
-   Collapsed by default: one line per project. A row expands (click / tap / keyboard) to show commit
-   details, that project's recent changes and the source line. Rows with something hot (change in the
-   last 24 h, failed/building deploy, page down) open by default and carry a badge.
+   Collapsed by default: one line per project. A row expands only after a click / tap / keyboard action
+   to show commit details, that project's recent changes and the source line. Hot rows (change in the
+   last 24 h, failed/building deploy, page down) keep their badge but stay collapsed until opened.
    Uses the existing tokens (--surface, --line, --accent, --up, --down, --sand); light and dark share one rule set. */
 
 .gaea-watch { display: none; max-width: 46rem; margin: 0 0 0.9rem; }
