@@ -194,7 +194,7 @@
     if (num(site.changed) != null && now - site.changed >= 0 && now - site.changed < NEW_MS) change = true;
     for (const e of events || []) {
       if (e.id !== repo.id || num(e.t) == null || now - e.t < 0 || now - e.t >= NEW_MS) continue;
-      if (e.k === "commit" || e.k === "deploy_ok" || e.k === "release" || e.k === "site_changed" || e.k === "site_up") change = true;
+      if (e.k === "commit" || e.k === "deploy_ok" || e.k === "release" || e.k === "site_changed") change = true;
     }
     const st = repo.status || (dep && dep.state);
     if (st === "failed" || st === "building") issue = true;
@@ -269,7 +269,8 @@
 
   function eventsHtml(snap, now, withSite) {
     const names = { airdrop: t("sites_airdrop"), app: t("sites_app") };
-    const evs = (snap.events || []).filter((e) => e && num(e.t) != null).slice(0, SHOW_EVENTS);
+    // site_up / site_down are checker reachability flaps, not project changes.
+    const evs = (snap.events || []).filter((e) => e && num(e.t) != null && e.k !== "site_up" && e.k !== "site_down").slice(0, SHOW_EVENTS);
     if (!evs.length) return `<p class="gaea-empty">${esc(t("recent_empty"))}</p>`;
     return `<ol class="gaea-events">${evs.map((e) => {
       const label = t("ev_" + e.k);
