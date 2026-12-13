@@ -22,7 +22,7 @@ folder onto the public news site. `/admin` on the news site must stay 404.
   to count unique and returning visitors and is never shown in this UI.
 - First-party `ad_clicks` Site Data on the news site (owner-only read,
   public insert and update), proxied at `/api/ad-clicks`. Each browser
-  keeps one compact record per ad (Derouter, GMGN, Binance) and PATCHes
+  keeps one compact record per ad (PokePay, Derouter, GMGN, Binance) and PATCHes
   it on later clicks, so totals do not create a new record per click.
   Records store only the ad id, a click count, and Hong Kong calendar-day
   counts. They do not store IP addresses, user-agent strings, or visitor

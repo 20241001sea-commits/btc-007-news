@@ -14,6 +14,7 @@
   const AD_MAX = 2000;
   const AD_PAGES = 20;
   const AD_LIST = [
+    { id: "pokepay", key: "ad_pokepay" },
     { id: "derouter", key: "ad_derouter" },
     { id: "gmgn", key: "ad_gmgn" },
     { id: "binance", key: "ad_binance" }

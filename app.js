@@ -3150,7 +3150,7 @@
 
   const AD_CLICK_URL = "./.herenow/data/ad_clicks";
   const LS_ADCLK = "btc007_adclk";
-  const AD_IDS = new Set(["derouter", "gmgn", "binance"]);
+  const AD_IDS = new Set(["pokepay", "derouter", "gmgn", "binance"]);
   const AD_DAILY_KEEP_DAYS = 120;
   const adClickInflight = Object.create(null);
   const adClickSent = Object.create(null);
