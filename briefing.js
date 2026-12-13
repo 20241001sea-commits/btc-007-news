@@ -79,6 +79,22 @@
     upd();
   }
 
+
+  function parkGaea() {
+    const gaea = document.getElementById("gaea-watch");
+    const col = document.querySelector(".feed-col");
+    if (!gaea || !col) return;
+    if (gaea.parentElement !== col) col.insertBefore(gaea, col.firstChild);
+  }
+
+  function placeGaea(home) {
+    const gaea = document.getElementById("gaea-watch");
+    const slot = document.getElementById("brief-sponsor-slot");
+    if (!gaea) return;
+    if (home && slot) slot.after(gaea);
+    else parkGaea();
+  }
+
   function placeSponsor(home) {
     const strip = document.getElementById("sponsor-strip");
     const dock = document.getElementById("sponsor-dock");
@@ -636,6 +652,7 @@
     if (!root || !ctx) return;
     // Park the live sponsor row before rewriting briefing HTML.
     placeSponsor(false);
+    parkGaea();
     const home = isHome();
     root.hidden = !home;
     const col = document.querySelector(".feed-col");
@@ -714,6 +731,7 @@
     }
     bindNoticeClicks(root);
     placeSponsor(true);
+    placeGaea(true);
     if (ctx.measureChrome) ctx.measureChrome();
   }
 
