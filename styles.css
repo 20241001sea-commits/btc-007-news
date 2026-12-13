@@ -3585,7 +3585,7 @@ html[data-theme="light"] .brand-name {
   background: var(--bg);
   border-bottom: 1px solid var(--line);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .sponsor-strip::after { display: none; }
 .sponsor-unit {

@@ -822,7 +822,7 @@ body.is-briefing-home #sponsor-dock {
 @container (min-width: 380px) {
   .brief-sponsor-slot #sponsor-strip,
   .brief-sponsor-slot #sponsor-strip.is-brief-inline {
-    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    grid-template-columns: auto repeat(4, minmax(0, 1fr));
     align-items: stretch;
   }
   .brief-sponsor-slot #sponsor-strip .sponsor-row-label {
@@ -838,7 +838,7 @@ body.is-briefing-home #sponsor-dock {
 }
 @media (min-width: 1000px) {
   #sponsor-strip:not(.is-brief-inline) {
-    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    grid-template-columns: auto repeat(4, minmax(0, 1fr));
     align-items: stretch;
   }
   #sponsor-strip:not(.is-brief-inline) .sponsor-row-label {
@@ -858,7 +858,8 @@ body.is-briefing-home #sponsor-dock {
 @container (min-width: 380px) {
   .brief-sponsor-slot #sponsor-strip,
   .brief-sponsor-slot #sponsor-strip.is-brief-inline {
-    grid-template-columns: auto minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    /* PokePay (new, first) / Derouter / GMGN / Binance. Shares follow text length. */
+    grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.9fr);
   }
   .brief-sponsor-slot #sponsor-strip .sponsor-unit,
   .brief-sponsor-slot #sponsor-strip.is-brief-inline .sponsor-unit {
@@ -881,4 +882,39 @@ body.is-briefing-home #sponsor-dock {
   font-size: 0.78rem;
   line-height: 1.45;
   color: var(--muted);
+}
+
+/* PokePay (Sea, 13 Dec): the ad has no separate brand, its one phrase is the
+   CTA. Lay it out like the other ads: logo on the first line, the phrase
+   underneath across the ad's full width (including the arrow column). */
+@container (min-width: 380px) {
+  .brief-sponsor-slot #sponsor-strip a.sponsor-unit[data-ad="pokepay"],
+  .brief-sponsor-slot #sponsor-strip.is-brief-inline a.sponsor-unit[data-ad="pokepay"] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo logo go"
+      "cta cta cta";
+  }
+  .brief-sponsor-slot #sponsor-strip a.sponsor-unit[data-ad="pokepay"] .sponsor-logo { justify-self: start; }
+}
+@media (min-width: 1000px) {
+  #sponsor-strip:not(.is-brief-inline) a.sponsor-unit[data-ad="pokepay"] {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+}
+/* Narrow homepage column (viewport ~900-1199, slot 380-519px): four ads share
+   ~410px. Tighten padding and hyphenate long Latin/Cyrillic words instead of
+   breaking them at arbitrary letters. Full copy stays visible. */
+@container (min-width: 380px) and (max-width: 519px) {
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit,
+  .brief-sponsor-slot #sponsor-strip.is-brief-inline .sponsor-unit {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    column-gap: 0.25rem;
+  }
+  .brief-sponsor-slot #sponsor-strip .sponsor-unit .sponsor-cta {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
 }
