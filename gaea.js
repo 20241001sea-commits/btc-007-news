@@ -19,7 +19,7 @@
     zh: {
       expand: "展开详情", collapse: "收起详情", hot_issue: "需关注", activity: "变化", deploy_at: "部署于 {t}",
       title: "GAEA 监控", kicker: "项目监控", sites_airdrop: "空投站", sites_app: "官网应用",
-      commit: "最新提交", deploy: "部署", page: "线上页面", branch: "分支", files: "{n} 个文件",
+      commit: "最新提交", deploy: "部署", latest_deploy: "最新部署于", page: "线上页面", branch: "分支", files: "{n} 个文件",
       st_success: "成功", st_failed: "失败", st_building: "构建中", st_unknown: "—",
       page_up: "在线", page_down: "异常", page_unknown: "—", page_changed: "内容更新于 {t}", page_nochange: "尚无内容更新记录",
       is_new: "新", recent: "近期变化", recent_empty: "暂无变化记录", no_data: "暂无数据", loading: "加载中…",
@@ -33,7 +33,7 @@
     en: {
       expand: "Show details", collapse: "Hide details", hot_issue: "Attention", activity: "Change", deploy_at: "Deployed {t}",
       title: "GAEA Watch", kicker: "Project watch", sites_airdrop: "Airdrop site", sites_app: "Official app",
-      commit: "Latest commit", deploy: "Deploy", page: "Live page", branch: "Branch", files: "{n} files",
+      commit: "Latest commit", deploy: "Deploy", latest_deploy: "Latest deployed", page: "Live page", branch: "Branch", files: "{n} files",
       st_success: "Success", st_failed: "Failed", st_building: "Building", st_unknown: "—",
       page_up: "Online", page_down: "Down", page_unknown: "—", page_changed: "Content changed {t}", page_nochange: "No content change recorded",
       is_new: "New", recent: "Recent changes", recent_empty: "No changes recorded", no_data: "No data yet", loading: "Loading…",
@@ -47,7 +47,7 @@
     ko: {
       expand: "자세히 보기", collapse: "접기", hot_issue: "확인 필요", activity: "변경", deploy_at: "배포 {t}",
       title: "GAEA 모니터", kicker: "프로젝트 모니터", sites_airdrop: "에어드롭 사이트", sites_app: "공식 앱",
-      commit: "최신 커밋", deploy: "배포", page: "라이브 페이지", branch: "브랜치", files: "파일 {n}개",
+      commit: "최신 커밋", deploy: "배포", latest_deploy: "최근 배포", page: "라이브 페이지", branch: "브랜치", files: "파일 {n}개",
       st_success: "성공", st_failed: "실패", st_building: "빌드 중", st_unknown: "—",
       page_up: "정상", page_down: "이상", page_unknown: "—", page_changed: "내용 변경 {t}", page_nochange: "내용 변경 기록 없음",
       is_new: "신규", recent: "최근 변경", recent_empty: "변경 기록 없음", no_data: "데이터 없음", loading: "불러오는 중…",
@@ -61,7 +61,7 @@
     tr: {
       expand: "Ayrıntıları göster", collapse: "Ayrıntıları gizle", hot_issue: "Dikkat", activity: "Değişiklik", deploy_at: "Dağıtım {t}",
       title: "GAEA İzleme", kicker: "Proje izleme", sites_airdrop: "Airdrop sitesi", sites_app: "Resmi uygulama",
-      commit: "Son commit", deploy: "Dağıtım", page: "Canlı sayfa", branch: "Dal", files: "{n} dosya",
+      commit: "Son commit", deploy: "Dağıtım", latest_deploy: "Son dağıtım", page: "Canlı sayfa", branch: "Dal", files: "{n} dosya",
       st_success: "Başarılı", st_failed: "Başarısız", st_building: "Derleniyor", st_unknown: "—",
       page_up: "Çevrimiçi", page_down: "Sorunlu", page_unknown: "—", page_changed: "İçerik değişti {t}", page_nochange: "İçerik değişikliği kaydı yok",
       is_new: "Yeni", recent: "Son değişiklikler", recent_empty: "Kayıtlı değişiklik yok", no_data: "Henüz veri yok", loading: "Yükleniyor…",
@@ -75,7 +75,7 @@
     ru: {
       expand: "Показать подробности", collapse: "Скрыть подробности", hot_issue: "Внимание", activity: "Изменение", deploy_at: "Деплой {t}",
       title: "Мониторинг GAEA", kicker: "Мониторинг проекта", sites_airdrop: "Сайт airdrop", sites_app: "Официальное приложение",
-      commit: "Последний коммит", deploy: "Деплой", page: "Живая страница", branch: "Ветка", files: "файлов: {n}",
+      commit: "Последний коммит", deploy: "Деплой", latest_deploy: "Последний деплой", page: "Живая страница", branch: "Ветка", files: "файлов: {n}",
       st_success: "Успешно", st_failed: "Ошибка", st_building: "Сборка", st_unknown: "—",
       page_up: "Доступна", page_down: "Сбой", page_unknown: "—", page_changed: "Контент изменён {t}", page_nochange: "Изменений контента не зафиксировано",
       is_new: "Новое", recent: "Недавние изменения", recent_empty: "Изменений пока нет", no_data: "Данных пока нет", loading: "Загрузка…",
@@ -254,9 +254,9 @@
           ${badge}
           ${domain ? `<span class="gaea-domain" title="${esc(domain)}">${esc(domain)}</span>` : ""}
         </span>
-        <span class="gaea-st"><span class="sr-only">${esc(t("deploy"))} </span>${statusChip(stateKey)}</span>
-        <span class="gaea-st"><span class="sr-only">${esc(t("page"))} </span>${pageChip(site)}</span>
-        <span class="gaea-ago" title="${esc(depMs != null ? t("deploy_at", { t: hkt(depMs) }) + " · " + rel(depMs, now) : "")}"><span class="gaea-agolbl">${esc(t("deploy"))} </span>${esc(depMs != null ? hkt(depMs).replace(/ HKT$/, "") : "—")}</span>
+        ${stateKey === "success" ? "" : `<span class="gaea-st"><span class="sr-only">${esc(t("deploy"))} </span>${statusChip(stateKey)}</span>`}
+        ${site.ok === true ? "" : `<span class="gaea-st"><span class="sr-only">${esc(t("page"))} </span>${pageChip(site)}</span>`}
+        <span class="gaea-ago" title="${esc(depMs != null ? t("deploy_at", { t: hkt(depMs) }) + " · " + rel(depMs, now) : "")}"><span class="gaea-agolbl">${esc(t("latest_deploy"))} </span>${esc(depMs != null ? hkt(depMs).replace(/ HKT$/, "") : "—")}</span>
       </button>
       <span class="gaea-ghwrap">${gh ? `<a class="gaea-gh" href="https://github.com/${esc(gh)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("open_repo"))}" title="${esc(t("open_repo"))}"><span class="gaea-ghtxt">GitHub</span><svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M3.5 1.5h7v7M10.5 1.5l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></a>` : ""}</span>
       <div class="gaea-detail" id="${id}"${open ? "" : " hidden"}>
