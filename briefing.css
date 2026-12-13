@@ -884,17 +884,8 @@ body.is-briefing-home #sponsor-dock {
   color: var(--muted);
 }
 
-/* PokePay (Sea, 13 Dec): the ad has no separate brand, its one phrase is the
-   CTA. Lay it out like the other ads: logo on the first line, the phrase
-   underneath across the ad's full width (including the arrow column). */
+/* PokePay (Sea, 13 Dec): brand name sits after the logo, same as the other ads. */
 @container (min-width: 380px) {
-  .brief-sponsor-slot #sponsor-strip a.sponsor-unit[data-ad="pokepay"],
-  .brief-sponsor-slot #sponsor-strip.is-brief-inline a.sponsor-unit[data-ad="pokepay"] {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "logo logo go"
-      "cta cta cta";
-  }
   .brief-sponsor-slot #sponsor-strip a.sponsor-unit[data-ad="pokepay"] .sponsor-logo { justify-self: start; }
 }
 @media (min-width: 1000px) {
