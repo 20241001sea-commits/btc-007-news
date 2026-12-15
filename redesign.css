@@ -673,3 +673,22 @@ html .gaea-checked {
   margin-left: auto;
   text-align: right;
 }
+
+/* Light theme used to force the AI entry to white text on the paper background. */
+html[data-theme="light"] .b7ai-fab,
+html[data-theme="dark"] .b7ai-fab {
+  color: #8d3b32;
+}
+@media (max-width: 767px) {
+  html .mobile-nav > .b7ai-fab,
+  html[data-theme="light"] .mobile-nav > .b7ai-fab,
+  html[data-theme="dark"] .mobile-nav > .b7ai-fab {
+    color: #8a8076;
+    border-bottom: 0;
+  }
+  html .mobile-nav > .b7ai-fab[aria-expanded="true"],
+  html[data-theme="light"] .mobile-nav > .b7ai-fab[aria-expanded="true"],
+  html[data-theme="dark"] .mobile-nav > .b7ai-fab[aria-expanded="true"] {
+    color: #8d3b32;
+  }
+}
