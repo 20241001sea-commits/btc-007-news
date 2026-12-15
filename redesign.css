@@ -1,0 +1,675 @@
+/* BTC-007 warm paper editorial, 15 Dec 2026.
+   Replaces the earlier dark redesign. Applies to both themes.
+   Style and layout only. */
+
+html,
+html[data-theme="light"],
+html[data-theme="dark"] {
+  color-scheme: light;
+  --bg: #f3eee6;
+  --bg-soft: #f3eee6;
+  --surface: #fbf8f3;
+  --surface-2: #f7f1e8;
+  --line: #ddd3c5;
+  --line-strong: #cbbfaf;
+  --text: #1c1916;
+  --text-dim: #5e564e;
+  --text-faint: #8a8076;
+  --accent: #8d3b32;
+  --accent-soft: #f3e4dc;
+  --accent-glow: transparent;
+  --sand: #8a6232;
+  --sand-soft: rgba(138, 98, 50, 0.10);
+  --up: #1d6b45;
+  --up-soft: rgba(29, 107, 69, 0.10);
+  --down: #b23c2e;
+  --down-soft: rgba(178, 60, 46, 0.10);
+  --live: #1d6b45;
+  --shadow: none;
+  --radius: 0px;
+  --radius-sm: 0px;
+}
+
+html body,
+html[data-theme="light"] body {
+  background: #f3eee6;
+  color: #1c1916;
+}
+
+html body::before,
+html body::after { display: none; }
+
+/* Masthead */
+html .site-header {
+  background: #f3eee6;
+  border-bottom: 1px solid #1c1916;
+  box-shadow: none;
+}
+html .brand-name {
+  font-family: var(--font-display);
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  color: #1c1916;
+}
+html .brand-sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: #8d3b32;
+}
+@media (min-width: 768px) {
+  html .brand-name { font-size: 40px; line-height: 0.9; }
+  html .brand-sub { font-size: 22px; }
+  html .site-header { min-height: 72px; }
+}
+html .search-form,
+html .search-form input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #cbbfaf;
+  border-radius: 0;
+  box-shadow: none;
+  color: #1c1916;
+}
+html .b7ai-fab {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #8d3b32;
+  border-radius: 0;
+  color: #8d3b32;
+  box-shadow: none;
+  font-weight: 650;
+}
+html .b7ai-fab svg { display: none; }
+html .lang-btn,
+html .icon-btn {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #8a8076;
+}
+html .lang-btn.is-active,
+html .lang-btn[aria-pressed="true"] { color: #1c1916; }
+
+html .ticker,
+html .tradfi-ticker {
+  background: #f3eee6;
+  border-bottom: 1px solid #ddd3c5;
+  color: #5e564e;
+  box-shadow: none;
+}
+
+/* Channels: plain text, current item brick with underline */
+html .channel-bar {
+  background: #f3eee6;
+  box-shadow: none;
+}
+html .channel-pill,
+html .channel-pill.is-pinned {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #5e564e;
+}
+html .channel-icon { display: none; }
+@media (min-width: 768px) {
+  html .channel-bar { border-right: 0; }
+  html .channel-pill.is-active {
+    color: #8d3b32;
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid #8d3b32;
+    font-weight: 700;
+  }
+  html .channel-pill.is-active .channel-count { color: #8d3b32; }
+}
+@media (max-width: 767px) {
+  html .channel-pill.is-active {
+    color: #8d3b32;
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 1px solid #8d3b32;
+  }
+}
+
+/* Sponsors: one text row */
+html #sponsor-strip,
+html #sponsor-strip.is-brief-inline {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #ddd3c5;
+  border-radius: 0;
+  box-shadow: none;
+}
+html #sponsor-strip .sponsor-unit {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html #sponsor-strip .sponsor-brand { color: #1c1916; font-weight: 700; }
+html #sponsor-strip .sponsor-cta { color: #5e564e; }
+html #sponsor-strip .sponsor-go { display: none; }
+html #sponsor-strip .sponsor-row-label { color: #8a6232; }
+
+/* GAEA: open columns, ink rules, no cards */
+html .gaea-watch { max-width: none; }
+html .gaea-card {
+  padding: 8px 0 12px;
+  border: 0;
+  border-top: 1px solid #1c1916;
+  border-bottom: 1px solid #ddd3c5;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  container-type: inline-size;
+}
+html .gaea-card::before { display: none; }
+html .gaea-title {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+html .gaea-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+html .gaea-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 12px;
+  padding: 12px 16px 14px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html .gaea-row + .gaea-row {
+  border-left: 1px solid #ddd3c5;
+  padding-left: 18px;
+}
+html .gaea-rowbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+}
+html .gaea-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  overflow: visible;
+}
+html .gaea-domain,
+html .gaea-row.is-hot .gaea-domain {
+  display: block;
+  flex: 1 0 100%;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+  color: #8d3b32;
+  font-size: 0.86rem;
+}
+html .gaea-ago {
+  justify-self: start;
+  color: #1c1916;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+html .gaea-agolbl {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: #8a8076;
+  letter-spacing: 0.04em;
+}
+html .gaea-ghwrap { align-self: start; grid-column: auto; }
+html .gaea-gh {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #5e564e;
+  padding: 0;
+}
+html .gaea-ghtxt { display: inline; }
+html .gaea-caret { display: none; }
+html .gaea-name { font-size: 1.05rem; font-weight: 700; }
+html .gaea-new {
+  border-radius: 2px;
+  background: #8d3b32;
+  color: #fbf8f3;
+}
+html .gaea-row.is-hot { background: transparent; }
+
+@container (max-width: 520px) {
+  html .gaea-rows { grid-template-columns: 1fr; }
+  html .gaea-row + .gaea-row {
+    border-left: 0;
+    border-top: 1px solid #ddd3c5;
+    padding-left: 0;
+  }
+}
+@media (max-width: 720px) {
+  html .gaea-rows { grid-template-columns: 1fr; }
+  html .gaea-row + .gaea-row {
+    border-left: 0;
+    border-top: 1px solid #ddd3c5;
+    padding-left: 0;
+  }
+}
+
+/* ETF */
+html #etf-panel,
+html .etf-card,
+html .brief-panel,
+html .rail-card,
+html .stat-tile,
+html .tradfi-group,
+html .q-card {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+html .etf-card { border-color: transparent; }
+html .etf-card-net {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+html #etf-panel {
+  border-top: 1px solid #1c1916;
+}
+
+/* News */
+html .feed-heading,
+html .markets-head h1 {
+  font-family: var(--font-display);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  color: #1c1916;
+  background: none;
+}
+html .feed-heading { font-size: 1.8rem; }
+html .markets-head h1 { font-size: 2.2rem; }
+html .story {
+  background: transparent;
+  border-bottom: 1px solid #ddd3c5;
+  border-radius: 0;
+}
+html .story-clock {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 560;
+  color: #1c1916;
+  letter-spacing: -0.02em;
+}
+html .story-title {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: #1c1916;
+}
+html .ch-chip,
+html .source-chip,
+html .kind-chip {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0.4rem;
+  color: #8a8076;
+}
+html .day-label {
+  font-family: var(--font-display);
+  color: #5e564e;
+  text-transform: none;
+}
+html .rail {
+  background: #f3eee6;
+}
+html .rail-card {
+  border: 0;
+  border-top: 1px solid #1c1916;
+  padding-top: 8px;
+}
+
+/* Markets */
+html .stat-tile {
+  border: 0;
+  border-top: 1px solid #1c1916;
+  padding: 8px 8px 12px 0;
+}
+html .stat-tile .v {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+html .tradfi-table,
+html .markets-table { font-variant-numeric: tabular-nums; }
+html .tradfi-table th,
+html .tradfi-table td,
+html .markets-table th,
+html .markets-table td {
+  background: transparent;
+  border-bottom: 1px solid #ddd3c5;
+}
+html .tradfi-group h3,
+html .tradfi-head h2 {
+  font-family: var(--font-display);
+}
+html .tradfi-block,
+html .markets-view {
+  background: transparent;
+}
+
+/* AI */
+html .b7ai-panel {
+  background: #fbf8f3;
+  color: #1c1916;
+  border: 1px solid #1c1916;
+  border-radius: 0;
+  box-shadow: none;
+}
+html .b7ai-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+html .b7ai-send {
+  background: #8d3b32;
+  color: #fbf8f3;
+  border: 0;
+  border-radius: 2px;
+}
+html .b7ai-chip,
+html .b7ai-prompt,
+html .b7ai-model,
+html .b7ai-input,
+html .b7ai-panel textarea {
+  background: transparent;
+  border-radius: 0;
+  border-color: #ddd3c5;
+  color: #1c1916;
+  box-shadow: none;
+}
+html .b7ai-prompt {
+  border: 0;
+  border-bottom: 1px solid #ddd3c5;
+  width: 100%;
+  text-align: left;
+}
+
+html .mobile-nav,
+html .site-footer {
+  background: #f3eee6;
+  border-color: #ddd3c5;
+  color: #5e564e;
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  html .brand-name { font-size: 1.55rem; white-space: nowrap; }
+  html .brand-sub { font-size: 1.05rem; }
+  html .brand-text { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  html .story-title { font-size: 16px; }
+  html #sponsor-strip,
+  html #sponsor-strip.is-brief-inline {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+  }
+  html #sponsor-strip .sponsor-unit,
+  html #sponsor-strip.is-brief-inline .sponsor-unit {
+    display: flex !important;
+    flex-direction: row !important;
+    width: max-content !important;
+    max-width: none !important;
+    min-width: max-content !important;
+    flex: 0 0 auto;
+  }
+  html .markets-stats { grid-template-columns: 1fr 1fr; }
+  html .stat-tile .v {
+    font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+    white-space: nowrap;
+  }
+  html .tradfi-table .col-vol,
+  html .tradfi-table .col-sess,
+  html .tradfi-table .col-fund { display: none; }
+}
+
+/* Motion */
+@media (prefers-reduced-motion: no-preference) {
+  html.b7-enter .gaea-watch,
+  html.b7-enter #briefing,
+  html.b7-enter .feed,
+  html.b7-enter .rail-card,
+  html.b7-enter .markets-stats,
+  html.b7-enter .tradfi-block {
+    animation: b7-rise 180ms ease-out both;
+  }
+  html.b7-enter .rail-card:nth-child(2) { animation-delay: 40ms; }
+  html.b7-enter .rail-card:nth-child(3) { animation-delay: 80ms; }
+  html .gaea-new { animation: b7-new 700ms ease-out 1; }
+  html .b7ai-panel:not([hidden]) { animation: b7-slide 220ms ease-out both; }
+  html .channel-pill,
+  html .story,
+  html a { transition: color 160ms ease, border-color 160ms ease; }
+}
+@keyframes b7-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes b7-new {
+  0% { filter: brightness(1.35); }
+  100% { filter: none; }
+}
+@keyframes b7-slide {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 767px) {
+  html .b7ai-panel:not([hidden]) {
+    animation-name: b7-rise;
+    animation-duration: 180ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .gaea-new,
+  html .b7ai-panel,
+  html .gaea-watch,
+  html #briefing,
+  html .feed,
+  html .rail-card,
+  html .markets-stats,
+  html .tradfi-block {
+    animation: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  html .brand-name,
+  html[data-theme="dark"] .brand-name,
+  html[data-theme="light"] .brand-name {
+    font-size: 40px !important;
+    line-height: 0.95;
+  }
+  html .brand-sub,
+  html[data-theme="dark"] .brand-sub,
+  html[data-theme="light"] .brand-sub {
+    font-size: 22px !important;
+  }
+}
+html .search-form input,
+html[data-theme="dark"] .search-form input,
+html[data-theme="light"] .search-form input {
+  border: 0 !important;
+  border-bottom: 1px solid #cbbfaf !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html .channel-pill.is-active,
+html[data-theme="dark"] .channel-pill.is-active,
+html[data-theme="light"] .channel-pill.is-active {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #8d3b32 !important;
+  box-shadow: none !important;
+  color: #8d3b32 !important;
+}
+html .b7ai-prompt,
+html .b7ai-panel .b7ai-prompt {
+  border: 0 !important;
+  border-bottom: 1px solid #ddd3c5 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html .feed-heading,
+html[data-theme="dark"] .feed-heading,
+html[data-theme="light"] .feed-heading {
+  font-family: var(--font-display) !important;
+  font-size: 1.85rem !important;
+  font-weight: 620 !important;
+  letter-spacing: -0.03em !important;
+  color: #1c1916 !important;
+}
+html .gaea-ghwrap {
+  align-self: start;
+  justify-self: end;
+}
+
+html .gaea-rowbtn {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+html .gaea-ghwrap {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: start !important;
+  justify-self: end !important;
+}
+html .gaea-detail { grid-column: 1 / -1 !important; }
+html .b7ai-chips {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100%;
+}
+html .b7ai-chip {
+  border: 0 !important;
+  border-bottom: 1px solid #ddd3c5 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  width: 100%;
+  text-align: left !important;
+  padding: 10px 2px !important;
+}
+
+html .coin-tag,
+html[data-theme="dark"] .coin-tag,
+html[data-theme="light"] .coin-tag {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 0.45rem 0 0 !important;
+  color: #8a8076 !important;
+}
+html input[placeholder*="搜索币种"],
+html .markets-search input,
+html[data-theme="dark"] input[placeholder*="搜索币种"],
+html[data-theme="light"] input[placeholder*="搜索币种"] {
+  border: 0 !important;
+  border-bottom: 1px solid #cbbfaf !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 767px) {
+  body:not(.is-briefing-home) #main.board { display: contents !important; }
+  body:not(.is-briefing-home) #channel-bar { order: 1; }
+  body:not(.is-briefing-home) #sponsor-strip { order: 2; }
+  body:not(.is-briefing-home) .board-main { order: 3; }
+  body:not(.is-briefing-home) #rail { order: 4; }
+}
+
+html .q-stock,
+html .q-perp,
+html .q-card {
+  border: 0 !important;
+  border-top: 1px solid #1c1916 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html .sess-chip {
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+@media (min-width: 768px) {
+  html .tradfi-table th.col-vol,
+  html .tradfi-table td.col-vol {
+    padding-right: 28px !important;
+  }
+  html .tradfi-table th.col-sess,
+  html .tradfi-table td.col-sess {
+    padding-left: 28px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html #view-feed,
+  html #view-markets,
+  html .markets-view,
+  html .feed-col {
+    scroll-padding-bottom: 16px;
+  }
+  html #view-feed,
+  html #view-markets,
+  html .markets-view {
+    padding-bottom: 18px;
+    box-sizing: border-box;
+  }
+  html .board-main {
+    padding-bottom: 8px;
+    box-sizing: border-box;
+  }
+}
+
+
+html .gaea-card { overflow: visible; }
+html .gaea-top {
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 2px;
+  min-width: 0;
+}
+html .gaea-title,
+html .gaea-checked,
+html .gaea-kicker {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+html .gaea-checked {
+  margin-left: auto;
+  text-align: right;
+}

@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="./briefing.css?v=20261213c">
   <link rel="stylesheet" href="./gaea.css?v=20261213a">
   <link rel="stylesheet" href="./ai-chat.css?v=3">
+  <link rel="stylesheet" href="./redesign.css?v=20261215paper10">
   <script type="application/ld+json" id="jsonld-site">
   {
     "@context": "https://schema.org",
@@ -965,11 +966,47 @@ That&#x27;s a much bigger opportunity than another market cycle.</span></a>
     </div>
   </noscript>
   <script src="./i18n.js?v=20261213b" defer></script>
-  <script src="./ai-chat.js?v=2" defer></script>
+  <script src="./ai-chat.js?v=3" defer></script>
   <script src="./briefing.js?v=20261213d" defer></script>
   <script src="./kol.js?v=28eb34912c" defer></script>
   <script src="./traders.js?v=20261209a" defer></script>
   <script src="./gaea.js?v=20261213a" defer></script>
   <script src="./app.js?v=20261213a" defer></script>
+  <script>
+    try {
+      if (!sessionStorage.getItem("b7-enter")) {
+        document.documentElement.classList.add("b7-enter");
+        sessionStorage.setItem("b7-enter", "1");
+      }
+    } catch (e) {}
+  </script>
+  <script>
+    (function () {
+      var footer = document.querySelector(".site-footer");
+      var nav = document.getElementById("mobile-nav");
+      if (!footer || !nav) return;
+      var mq = window.matchMedia("(max-width: 767px)");
+      function visible(el) {
+        return el && !el.hidden && getComputedStyle(el).display !== "none";
+      }
+      function place() {
+        if (!mq.matches) {
+          if (footer.parentElement !== nav.parentElement || footer.nextElementSibling !== nav) {
+            nav.parentElement.insertBefore(footer, nav);
+          }
+          return;
+        }
+        var markets = document.getElementById("view-markets");
+        var feed = document.getElementById("view-feed");
+        var host = visible(markets) ? markets : feed;
+        if (host && footer.parentElement !== host) host.appendChild(footer);
+      }
+      place();
+      window.addEventListener("resize", place);
+      document.addEventListener("click", function () { setTimeout(place, 0); });
+      var obs = new MutationObserver(function () { place(); });
+      obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
+    })();
+  </script>
 </body>
 </html>
