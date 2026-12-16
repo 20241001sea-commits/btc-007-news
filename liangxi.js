@@ -240,6 +240,34 @@
     return [];
   }
 
+  function hkToday() {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  }
+
+  // The daily statistic series settles once a day and lags by one day, so append
+  // today's live 30-day yield as the last point.
+  function withTodayPoint(series, d) {
+    if (!Array.isArray(series) || !series.length) return series;
+    const today = hkToday();
+    const lastDate = String((series[series.length - 1] || {}).date || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(lastDate) || lastDate > today) return series;
+    const pm = d && d.performanceMetrics && d.performanceMetrics["30"];
+    const cands = [d && d.days30ProfitRate, d && d.profitRate, pm && pm.returnRate];
+    let rate = null;
+    for (const c of cands) {
+      if (c === null || c === undefined || c === "") continue;
+      const n = Number(c);
+      if (Number.isFinite(n)) { rate = n; break; }
+    }
+    if (rate == null) return series;
+    if (lastDate === today) {
+      const copy = series.slice();
+      copy[copy.length - 1] = Object.assign({}, series[series.length - 1], { value: rate });
+      return copy;
+    }
+    return series.concat([{ date: today, value: rate }]);
+  }
+
   async function loadKlines(sym) {
     const url = "https://fapi.binance.com/fapi/v1/klines?symbol=" + sym + "USDT&interval=15m&limit=1500";
     const res = await fetch(url);
@@ -272,6 +300,7 @@
       const nextCurve = curveFromStatistic(stat);
       // Keep a previously drawn curve if the statistic request failed or returned nothing usable.
       if (nextCurve.length >= 2 || curve.length < 2) curve = nextCurve;
+      curve = withTodayPoint(curve, d);
       updatedAt = Date.now();
       status = "ok";
       render();
