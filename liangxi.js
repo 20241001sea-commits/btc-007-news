@@ -251,8 +251,10 @@
     const today = hkToday();
     const lastDate = String((series[series.length - 1] || {}).date || "").slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(lastDate) || lastDate > today) return series;
+    // days30ProfitRate can stay frozen after later closes. profitRate is the
+    // live return shown on the page, and it moves when today's trades close.
     const pm = d && d.performanceMetrics && d.performanceMetrics["30"];
-    const cands = [d && d.days30ProfitRate, d && d.profitRate, pm && pm.returnRate];
+    const cands = [d && d.profitRate, d && d.totalProfitRate, d && d.days30ProfitRate, pm && pm.returnRate];
     let rate = null;
     for (const c of cands) {
       if (c === null || c === undefined || c === "") continue;
