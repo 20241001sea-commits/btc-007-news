@@ -1125,6 +1125,37 @@
     }).join("");
     tickChannelCounts(scroller, prevCounts);
     syncChannelIndicator(scroller, prevIndicator);
+    revealActiveChannel(scroller);
+  }
+
+  let revealedChannel = null;
+  function revealActiveChannel(scroller) {
+    if (!scroller) return;
+    const key = state.channel || "all";
+    const active = scroller.querySelector(".channel-pill.is-active");
+    if (!active || !scroller.clientWidth) return;
+    const clipped = () => {
+      const pad = 12;
+      const left = active.offsetLeft;
+      const right = left + active.offsetWidth;
+      return left < scroller.scrollLeft + pad || right > scroller.scrollLeft + scroller.clientWidth - pad;
+    };
+    // Counts arrive after the first paint and widen the pills, so reveal again if the active tab is still cut off.
+    if (revealedChannel === key && !clipped()) return;
+    revealedChannel = key;
+    const place = () => {
+      const pill = scroller.querySelector(".channel-pill.is-active");
+      if (!pill) return;
+      const pad = 12;
+      const left = pill.offsetLeft;
+      const right = left + pill.offsetWidth;
+      if (left < scroller.scrollLeft + pad) scroller.scrollLeft = Math.max(0, left - pad);
+      else if (right > scroller.scrollLeft + scroller.clientWidth - pad) {
+        scroller.scrollLeft = Math.max(0, right - scroller.clientWidth + pad);
+      }
+    };
+    place();
+    requestAnimationFrame(place);
   }
 
   function snapshotChannelIndicator(scroller) {

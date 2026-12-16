@@ -1,7 +1,7 @@
 /* BTC-007 News — 时空穿越者凉兮, CoinW futures lead trader, separate module.
    Public CoinW endpoints, called from the visitor's browser:
    - POST https://futuresapi.coinw.com/follow/v2/leader/leaderDetail
-   - POST https://futuresapi.coinw.com/follow/v1/leader/totalLeaderList  (daily yield curve)
+   - POST https://futuresapi.coinw.com/follow/v2/leader/leaderTradeStatistic  (daily yield curve, queryKind 1)
    - POST https://futuresapi.coinw.com/follow/v1/leader/leaderHistoryFollowList
    Current open positions: /follow/v1/leader/leaderCurrentFollowList returns 401 when not logged in.
    Price candles: Binance USDT-M public klines. */
@@ -51,7 +51,19 @@
       legendOpenLong: "开多",
       legendOpenShort: "开空",
       legendClose: "平仓",
-      empty: "暂无历史记录"
+      empty: "暂无历史记录",
+      range1d: "近1天",
+      range3d: "近3天",
+      rangeAll: "全部",
+      closeBy: "平仓方式",
+      liq: "爆仓",
+      partial: "强制减仓",
+      adl: "ADL减仓",
+      byManual: "手动平仓",
+      byStopLoss: "止损平仓",
+      byStopProfit: "止盈平仓",
+      byPlan: "限价平仓",
+      byFollow: "跟随平仓"
     },
     en: {
       title: "时空穿越者凉兮",
@@ -90,7 +102,19 @@
       legendOpenLong: "Open long",
       legendOpenShort: "Open short",
       legendClose: "Close",
-      empty: "No closed trades"
+      empty: "No closed trades",
+      range1d: "1D",
+      range3d: "3D",
+      rangeAll: "All",
+      closeBy: "Closed by",
+      liq: "Liquidated",
+      partial: "Partial liquidation",
+      adl: "ADL",
+      byManual: "Manual close",
+      byStopLoss: "Stop loss",
+      byStopProfit: "Take profit",
+      byPlan: "Limit close",
+      byFollow: "Follow close"
     }
   };
 
@@ -103,6 +127,7 @@
   let curve = [];
   let candles = { ETH: [], BTC: [] };
   let symbol = "ETH";
+  let range = "1d";
   let status = "loading";
   let updatedAt = 0;
   let inflight = false;
@@ -205,6 +230,16 @@
     return found[0] || [];
   }
 
+  function curveFromStatistic(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (payload && typeof payload === "object") {
+      for (const key of ["list", "rows", "data", "traderYieldLineChartList"]) {
+        if (Array.isArray(payload[key])) return payload[key];
+      }
+    }
+    return [];
+  }
+
   async function loadKlines(sym) {
     const url = "https://fapi.binance.com/fapi/v1/klines?symbol=" + sym + "USDT&interval=15m&limit=1500";
     const res = await fetch(url);
@@ -223,14 +258,20 @@
     if (inflight || !active || document.hidden) return;
     inflight = true;
     try {
-      const [d, hist, list] = await Promise.all([
+      const [d, hist, stat] = await Promise.all([
         post("/follow/v2/leader/leaderDetail", { leaderId: Number(LEADER_ID) }),
         loadHistory(),
-        post("/follow/v1/leader/totalLeaderList", {})
+        post("/follow/v2/leader/leaderTradeStatistic", {
+          leaderId: Number(LEADER_ID) || 1977243,
+          recentDay: 30,
+          queryKind: 1
+        }).catch(() => null)
       ]);
       detail = d;
       history = hist;
-      curve = findCurve(list);
+      const nextCurve = curveFromStatistic(stat);
+      // Keep a previously drawn curve if the statistic request failed or returned nothing usable.
+      if (nextCurve.length >= 2 || curve.length < 2) curve = nextCurve;
       updatedAt = Date.now();
       status = "ok";
       render();
@@ -252,6 +293,16 @@
     } catch (err) {
       /* keep previous candles */
     }
+  }
+
+
+  function isLiq(r) {
+    const by = r && r.liquidateBy;
+    return by === "coerceClose" || by === "coerceCloseV2";
+  }
+  function liqBadge(r) {
+    if (!isLiq(r)) return "";
+    return `<span class="lx-badge lx-badge-liq">${esc(t("liq"))}</span>`;
   }
 
   function stat(label, value, tone) {
@@ -290,6 +341,7 @@
         <td>${esc(when(r.closeTime))}</td>
         <td class="${toneOf(r.profitRate)}">${esc(pct(r.profitRate))}</td>
         <td class="${toneOf(r.netProfit)}">${esc(money(r.netProfit))}</td>
+        <td>${liqBadge(r)}</td>
       </tr>`;
     }).join("");
     const cards = history.map((r) => {
@@ -297,7 +349,7 @@
       const sideClass = r.direction === "long" ? "is-up" : "is-down";
       return `<article class="lx-card">
         <div class="lx-card-top">
-          <strong>${esc(r.instrument)} <span class="${sideClass}">${esc(side)}</span> ${esc(r.leverage)}x</strong>
+          <strong>${esc(r.instrument)} <span class="${sideClass}">${esc(side)}</span> ${esc(r.leverage)}x ${liqBadge(r)}</strong>
           <b class="${toneOf(r.netProfit)}">${esc(money(r.netProfit))}</b>
         </div>
         <div class="lx-card-grid">
@@ -329,24 +381,34 @@
           ${stat(t("plr"), d.profitAndLossRatio || "—")}
         </div>
       </section>
-      <section class="lx-block">
-        <h3>${esc(t("pnlChart"))}</h3>
-        <canvas id="lx-pnl" class="lx-canvas" width="900" height="240"></canvas>
-      </section>
-      <section class="lx-block">
+      <section class="lx-block lx-charts">
+        <div class="lx-chart-pane lx-chart-pnl">
+          <h3>${esc(t("pnlChart"))}</h3>
+          <canvas id="lx-pnl" class="lx-canvas" width="900" height="180"></canvas>
+        </div>
+        <div class="lx-chart-pane lx-chart-k">
         <div class="lx-chart-bar">
           <h3>${esc(t("priceChart"))}</h3>
-          <div class="lx-tabs" role="tablist">
-            <button type="button" data-lx-sym="ETH" class="${symbol === "ETH" ? "is-on" : ""}">ETH</button>
-            <button type="button" data-lx-sym="BTC" class="${symbol === "BTC" ? "is-on" : ""}">BTC</button>
+          <div class="lx-chart-tools">
+            <div class="lx-tabs" role="tablist">
+              <button type="button" data-lx-range="1d" class="${range === "1d" ? "is-on" : ""}">${esc(t("range1d"))}</button>
+              <button type="button" data-lx-range="3d" class="${range === "3d" ? "is-on" : ""}">${esc(t("range3d"))}</button>
+              <button type="button" data-lx-range="all" class="${range === "all" ? "is-on" : ""}">${esc(t("rangeAll"))}</button>
+            </div>
+            <div class="lx-tabs" role="tablist">
+              <button type="button" data-lx-sym="ETH" class="${symbol === "ETH" ? "is-on" : ""}">ETH</button>
+              <button type="button" data-lx-sym="BTC" class="${symbol === "BTC" ? "is-on" : ""}">BTC</button>
+            </div>
           </div>
         </div>
         <p class="lx-legend">
           <span class="lg-long">▲ ${esc(t("legendOpenLong"))}</span>
           <span class="lg-short">▼ ${esc(t("legendOpenShort"))}</span>
           <span class="lg-close">● ${esc(t("legendClose"))}</span>
+          <span class="lg-liq">✕ ${esc(t("liq"))}</span>
         </p>
-        <canvas id="lx-price" class="lx-canvas lx-price" width="900" height="360"></canvas>
+        <canvas id="lx-price" class="lx-canvas lx-price" width="900" height="240"></canvas>
+        </div>
       </section>
       <section class="lx-block">
         <h3>${esc(t("openPos"))}</h3>
@@ -362,8 +424,9 @@
               <th>${esc(t("openPx"))}</th><th>${esc(t("openT"))}</th>
               <th>${esc(t("closePx"))}</th><th>${esc(t("closeT"))}</th>
               <th>${esc(t("rate"))}</th><th>${esc(t("pnl"))}</th>
+              <th>${esc(t("closeBy"))}</th>
             </tr></thead>
-            <tbody>${rows || `<tr><td colspan="9">${esc(t("empty"))}</td></tr>`}</tbody>
+            <tbody>${rows || `<tr><td colspan="10">${esc(t("empty"))}</td></tr>`}</tbody>
           </table>
         </div>
       </section>
@@ -376,8 +439,8 @@
   function fit(canvas) {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(280, Math.floor(rect.width || 900));
-    const h = Math.max(180, Math.floor(rect.height || canvas.height));
+    const w = Math.max(160, Math.floor(rect.width || 900));
+    const h = Math.max(64, Math.floor(rect.height || canvas.height));
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     const ctx = canvas.getContext("2d");
@@ -397,7 +460,8 @@
       ctx.fillText("—", 12, 24);
       return;
     }
-    const pad = { l: 46, r: 12, t: 14, b: 28 };
+    const thin = h < 120;
+    const pad = thin ? { l: 44, r: 8, t: 8, b: 16 } : { l: 46, r: 12, t: 14, b: 28 };
     const vals = pts.map((p) => p.v);
     let min = Math.min(...vals, 0);
     let max = Math.max(...vals, 0);
@@ -418,9 +482,10 @@
     ctx.fillStyle = "#8a8076";
     ctx.font = "11px sans-serif";
     ctx.fillText((max * 100).toFixed(1) + "%", 4, pad.t + 8);
-    ctx.fillText((min * 100).toFixed(1) + "%", 4, h - pad.b);
-    ctx.fillText(pts[0].date.slice(5), pad.l, h - 8);
-    ctx.fillText(pts[pts.length - 1].date.slice(5), w - pad.r - 32, h - 8);
+    ctx.fillText((min * 100).toFixed(1) + "%", 4, thin ? h - pad.b - 1 : h - pad.b);
+    const dateY = thin ? h - 3 : h - 8;
+    ctx.fillText(pts[0].date.slice(5), pad.l + (thin ? 6 : 0), dateY);
+    ctx.fillText(pts[pts.length - 1].date.slice(5), w - pad.r - 32, dateY);
   }
 
   function drawPrice() {
@@ -434,6 +499,12 @@
     if (opens.length && ks.length > 2) {
       const start = Math.min(...opens) - 8 * 60 * 60 * 1000;
       const sliced = ks.filter((k) => k.t >= start);
+      if (sliced.length >= 2) ks = sliced;
+    }
+    if (range !== "all" && ks.length > 2) {
+      const span = (range === "1d" ? 1 : 3) * 24 * 60 * 60 * 1000;
+      const cut = ks[ks.length - 1].t - span;
+      const sliced = ks.filter((k) => k.t >= cut);
       if (sliced.length >= 2) ks = sliced;
     }
     if (ks.length < 2) {
@@ -520,33 +591,66 @@
       ctx.fill();
     }
 
+    const pending = [];
     trades.forEach((r) => {
       const ct = num(r.closeTime);
       const cp = num(r.closePrice);
-      if (ct != null && cp != null && ct >= ks[0].t - 15 * 60 * 1000) {
-        const x = xAt(ct);
-        const y = yAt(cp);
-        ctx.beginPath();
-        ctx.fillStyle = "#1c1916";
-        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fbf8f3";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        priceMarks.push({ x, y, text: t("close") + " " + r.instrument + " " + px(cp) + " · " + when(ct) });
+      if (ct != null && cp != null && ct >= ks[0].t - 15 * 60 * 1000 && ct <= ks[ks.length - 1].t + 15 * 60 * 1000) {
+        const kindClose = isLiq(r) ? "liq" : "";
+        pending.push({
+          x: xAt(ct),
+          y: yAt(cp),
+          kind: kindClose || "close",
+          text: (kindClose ? t(kindClose) : t("close")) + " " + r.instrument + " " + px(cp) + " · " + when(ct)
+        });
       }
     });
     trades.forEach((r) => {
       const ot = num(r.openTime);
       const op = num(r.openPrice);
-      if (ot != null && op != null && ot >= ks[0].t - 15 * 60 * 1000) {
+      if (ot != null && op != null && ot >= ks[0].t - 15 * 60 * 1000 && ot <= ks[ks.length - 1].t + 15 * 60 * 1000) {
         const long = r.direction === "long";
-        const x = xAt(ot);
-        const y = yAt(op);
-        tri(x, y, long, long ? "#1d6b45" : "#b23c2e");
         const side = long ? t("legendOpenLong") : t("legendOpenShort");
-        priceMarks.push({ x, y, text: side + " " + r.instrument + " " + px(op) + " · " + when(ot) });
+        pending.push({
+          x: xAt(ot),
+          y: yAt(op),
+          kind: long ? "long" : "short",
+          text: side + " " + r.instrument + " " + px(op) + " · " + when(ot)
+        });
       }
+    });
+    const rank = { close: 0, long: 1, short: 1, liq: 3 };
+    pending.sort((a, b) => (rank[a.kind] || 0) - (rank[b.kind] || 0));
+    pending.forEach((m) => {
+      if (m.kind === "liq") {
+        ctx.strokeStyle = "#fbf8f3";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(m.x - 6, m.y - 6);
+        ctx.lineTo(m.x + 6, m.y + 6);
+        ctx.moveTo(m.x + 6, m.y - 6);
+        ctx.lineTo(m.x - 6, m.y + 6);
+        ctx.stroke();
+        ctx.strokeStyle = "#9b1d4a";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(m.x - 6, m.y - 6);
+        ctx.lineTo(m.x + 6, m.y + 6);
+        ctx.moveTo(m.x + 6, m.y - 6);
+        ctx.lineTo(m.x - 6, m.y + 6);
+        ctx.stroke();
+      } else if (m.kind === "close") {
+        ctx.beginPath();
+        ctx.fillStyle = "#1c1916";
+        ctx.arc(m.x, m.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fbf8f3";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else {
+        tri(m.x, m.y, m.kind === "long", m.kind === "long" ? "#1d6b45" : "#b23c2e");
+      }
+      priceMarks.push({ x: m.x, y: m.y, text: m.text });
     });
 
     const fmt = (ms) => when(ms).slice(0, 5);
@@ -589,10 +693,19 @@
   }
 
   function onClick(e) {
+    const rangeBtn = e.target.closest("[data-lx-range]");
+    if (rangeBtn) {
+      range = rangeBtn.getAttribute("data-lx-range");
+      render();
+      return;
+    }
     const btn = e.target.closest("[data-lx-sym]");
-    if (!btn) return;
-    symbol = btn.getAttribute("data-lx-sym");
-    render();
+    if (btn) {
+      symbol = btn.getAttribute("data-lx-sym");
+      render();
+      return;
+    }
+    if (e.target.closest && e.target.closest("#lx-price")) onMove(e);
   }
 
   function build() {
