@@ -32,6 +32,7 @@
   const HK_TZ = "Asia/Hong_Kong";
   const KOL_CHANNEL = "kol-trading";
   const TRADER_CHANNEL = "trader-leaderboard";
+  const LIANGXI_CHANNEL = "liangxi";
   const I18N = window.BITXSEA_I18N || {};
   const CHANNELS = window.BITXSEA_CHANNELS || [];
   const CHANNEL_MAP = Object.fromEntries(CHANNELS.map((c) => [c.key, c]));
@@ -300,6 +301,7 @@
     if (window.BTC007_KOL) window.BTC007_KOL.rerender();
     if (window.BTC007_TRADERS) window.BTC007_TRADERS.rerender();
     if (window.BTC007_PAPER) window.BTC007_PAPER.rerender();
+    if (window.BTC007_LIANGXI) window.BTC007_LIANGXI.rerender();
     if (state.order.length) renderFeed();
     if (state.view === "article" && state.articleCache) renderArticle(state.articleCache);
     if (state.coinDrawer) {
@@ -409,6 +411,7 @@
     if (window.BTC007_KOL) window.BTC007_KOL.rerender();
     if (window.BTC007_TRADERS) window.BTC007_TRADERS.rerender();
     if (window.BTC007_PAPER) window.BTC007_PAPER.rerender();
+    if (window.BTC007_LIANGXI) window.BTC007_LIANGXI.rerender();
     updateNewChip();
     updateLivePill();
     updateClock();
@@ -760,13 +763,18 @@
     return state.channel === TRADER_CHANNEL;
   }
 
+  function isLiangxiChannel() {
+    return state.channel === LIANGXI_CHANNEL;
+  }
+
   function isHomeBriefing() {
     return state.view === "feed"
       && (!state.channel || state.channel === "all")
       && !state.query
       && !state.coin
       && !isKolChannel()
-      && !isTraderChannel();
+      && !isTraderChannel()
+      && !isLiangxiChannel();
   }
 
   function syncKol() {
@@ -780,11 +788,16 @@
     const tBox = $("trader-view");
     if (tBox) tBox.hidden = !tOn;
     if (window.BTC007_TRADERS) window.BTC007_TRADERS.setActive(tOn);
+    const lOn = state.view === "feed" && isLiangxiChannel();
+    document.body.dataset.liangxi = lOn ? "1" : "";
+    const lBox = $("liangxi-view");
+    if (lBox) lBox.hidden = !lOn;
+    if (window.BTC007_LIANGXI) window.BTC007_LIANGXI.setActive(lOn);
   }
 
   async function pollNews() {
     if (document.hidden) return;
-    if (isKolChannel() || isTraderChannel()) return;
+    if (isKolChannel() || isTraderChannel() || isLiangxiChannel()) return;
     if (Date.now() < state.newsPauseUntil) return;
     try {
       const res = await fetchNewsPath(`/news?${newsParams()}`);
@@ -1004,7 +1017,7 @@
     state.hasMore = true;
     updateNewChip();
     $("feed").innerHTML = `<div class="empty"><p>${esc(t("loading"))}</p></div>`;
-    if (isKolChannel() || isTraderChannel()) return;
+    if (isKolChannel() || isTraderChannel() || isLiangxiChannel()) return;
     if (refetch) pollNews();
   }
 
@@ -1063,6 +1076,7 @@
       all: '<rect x="2.2" y="2.2" width="5" height="5" rx="0.9"/><rect x="8.8" y="2.2" width="5" height="5" rx="0.9"/><rect x="2.2" y="8.8" width="5" height="5" rx="0.9"/><rect x="8.8" y="8.8" width="5" height="5" rx="0.9"/>',
       main: '<rect x="3" y="2.4" width="10" height="11.2" rx="1.1"/><path d="M5.4 5.5h5.2M5.4 8h5.2M5.4 10.5h3.2"/>',
       alpha: '<path d="M8 2.2v3M8 10.8v3M2.2 8h3M10.8 8h3"/><circle cx="8" cy="8" r="1.7"/>',
+      "liangxi": '<path d="M3 12.5 6.2 8l2.4 2.2L13 4.5"/><path d="M10.2 4.5H13V7.2"/>',
       "kol-trading": '<circle cx="5.8" cy="5.2" r="2"/><path d="M2.3 13c.4-2.5 1.8-3.7 3.5-3.7s3.1 1.2 3.5 3.7"/><path d="M10.3 5.3h3.5M12.2 3.5l2.1 1.8-2.1 1.8"/>',
       "trader-leaderboard": '<path d="M5.2 2.8h5.6v3.3c0 1.85-1.25 3.1-2.8 3.1S5.2 7.95 5.2 6.1z"/><path d="M5.2 4.2H3.5V5.7c0 1 .8 1.8 2 1.8"/><path d="M10.8 4.2h1.7V5.7c0 1-.8 1.8-2 1.8"/><path d="M8 9.3v1.7M6.3 13h3.4M6.8 11h2.4"/>',
       tradfi: '<path d="M3 13h10M8 2.8L3.4 7.2h9.2L8 2.8z"/><path d="M4.3 7.2V13M11.7 7.2V13M6.6 9.3v3.7M9.4 9.3v3.7"/>',

@@ -1,0 +1,633 @@
+/* BTC-007 News — 时空穿越者凉兮, CoinW futures lead trader, separate module.
+   Public CoinW endpoints, called from the visitor's browser:
+   - POST https://futuresapi.coinw.com/follow/v2/leader/leaderDetail
+   - POST https://futuresapi.coinw.com/follow/v1/leader/totalLeaderList  (daily yield curve)
+   - POST https://futuresapi.coinw.com/follow/v1/leader/leaderHistoryFollowList
+   Current open positions: /follow/v1/leader/leaderCurrentFollowList returns 401 when not logged in.
+   Price candles: Binance USDT-M public klines. */
+(() => {
+  "use strict";
+
+  const LEADER_ID = "1977243";
+  const API = "https://futuresapi.coinw.com";
+  const POLL_MS = 5000;
+  const KLINE_MS = 20000;
+
+  const STR = {
+    zh: {
+      title: "时空穿越者凉兮",
+      sub: "币赢合约带单",
+      live: "实时",
+      updated: "更新于",
+      perf: "交易表现",
+      pnlChart: "盈亏曲线",
+      priceChart: "开平仓 K 线",
+      history: "历史开平仓",
+      openPos: "当前持仓",
+      openPosNote: "币赢未登录时不公开当前持仓，这里只显示已经平仓的记录。",
+      rate: "收益率",
+      amount: "收益额",
+      win: "胜率",
+      copiers: "跟单人数",
+      balance: "带单余额",
+      aum: "管理规模",
+      trades: "已平仓",
+      plr: "盈亏比",
+      long: "多",
+      short: "空",
+      open: "开仓",
+      close: "平仓",
+      openPx: "开仓价",
+      closePx: "平仓价",
+      openT: "开仓时间",
+      closeT: "平仓时间",
+      pnl: "净盈亏",
+      lev: "杠杆",
+      pair: "品种",
+      side: "方向",
+      loading: "正在读取币赢带单数据…",
+      fail: "暂时无法读取币赢带单数据",
+      note: "数据来自币赢公开带单接口，约每 5 秒刷新。仅供参考，不构成投资建议。",
+      legendOpenLong: "开多",
+      legendOpenShort: "开空",
+      legendClose: "平仓",
+      empty: "暂无历史记录"
+    },
+    en: {
+      title: "时空穿越者凉兮",
+      sub: "CoinW futures lead trader",
+      live: "Live",
+      updated: "Updated",
+      perf: "Performance",
+      pnlChart: "PnL curve",
+      priceChart: "Open / close on K-line",
+      history: "Closed trades",
+      openPos: "Open positions",
+      openPosNote: "CoinW does not publish current positions to visitors who are not logged in. Only closed trades are shown.",
+      rate: "Return",
+      amount: "PnL",
+      win: "Win rate",
+      copiers: "Copiers",
+      balance: "Lead balance",
+      aum: "AUM",
+      trades: "Closed",
+      plr: "P/L ratio",
+      long: "Long",
+      short: "Short",
+      open: "Open",
+      close: "Close",
+      openPx: "Open price",
+      closePx: "Close price",
+      openT: "Opened",
+      closeT: "Closed",
+      pnl: "Net PnL",
+      lev: "Leverage",
+      pair: "Market",
+      side: "Side",
+      loading: "Loading CoinW lead data…",
+      fail: "CoinW lead data is unavailable right now",
+      note: "Data comes from CoinW public lead-trader endpoints and refreshes about every 5 seconds. Not investment advice.",
+      legendOpenLong: "Open long",
+      legendOpenShort: "Open short",
+      legendClose: "Close",
+      empty: "No closed trades"
+    }
+  };
+
+  let active = false;
+  let built = false;
+  let timer = null;
+  let klineTimer = null;
+  let detail = null;
+  let history = [];
+  let curve = [];
+  let candles = { ETH: [], BTC: [] };
+  let symbol = "ETH";
+  let status = "loading";
+  let updatedAt = 0;
+  let inflight = false;
+  let priceMarks = [];
+
+  function lang() {
+    const l = document.documentElement.lang || "zh";
+    if (l.startsWith("en")) return "en";
+    return STR[l] ? l : "zh";
+  }
+  function t(key) {
+    const pack = STR[lang()] || STR.zh;
+    return pack[key] || STR.zh[key] || key;
+  }
+  function root() { return document.getElementById("liangxi-view"); }
+
+  function num(v) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  function pct(v) {
+    const n = num(v);
+    if (n == null) return "—";
+    const p = n * 100;
+    return (p > 0 ? "+" : "") + p.toFixed(2) + "%";
+  }
+  function money(v) {
+    const n = num(v);
+    if (n == null) return "—";
+    const sign = n > 0 ? "+" : "";
+    return sign + n.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  }
+  function px(v) {
+    const n = num(v);
+    if (n == null) return "—";
+    return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+  function when(ms) {
+    const n = num(ms);
+    if (n == null) return "—";
+    const d = new Date(n);
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Hong_Kong",
+      month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+    }).formatToParts(d);
+    const get = (type) => (parts.find((p) => p.type === type) || {}).value || "";
+    return get("month") + "-" + get("day") + " " + get("hour") + ":" + get("minute");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  async function post(path, body) {
+    const res = await fetch(API + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    const data = await res.json();
+    if (data.code !== 0) throw new Error("code " + data.code);
+    return data.data;
+  }
+
+  async function loadHistory() {
+    const rows = [];
+    let page = 1;
+    let total = Infinity;
+    while (rows.length < total && page <= 6) {
+      const data = await post("/follow/v1/leader/leaderHistoryFollowList", {
+        queryParameter: LEADER_ID,
+        pageNum: page,
+        page: page,
+        pageSize: 50
+      });
+      const batch = (data && data.rows) || [];
+      total = Number(data && data.total) || batch.length;
+      rows.push(...batch);
+      if (!batch.length) break;
+      page += 1;
+    }
+    return rows;
+  }
+
+  function findCurve(listData) {
+    const found = [];
+    const walk = (o) => {
+      if (!o) return;
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (typeof o === "object") {
+        if (String(o.leaderId) === LEADER_ID && Array.isArray(o.traderYieldLineChartList)) {
+          found.push(o.traderYieldLineChartList);
+        }
+        Object.values(o).forEach(walk);
+      }
+    };
+    walk(listData);
+    return found[0] || [];
+  }
+
+  async function loadKlines(sym) {
+    const url = "https://fapi.binance.com/fapi/v1/klines?symbol=" + sym + "USDT&interval=15m&limit=1500";
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("kline " + res.status);
+    const raw = await res.json();
+    return raw.map((k) => ({
+      t: Number(k[0]),
+      o: Number(k[1]),
+      h: Number(k[2]),
+      l: Number(k[3]),
+      c: Number(k[4])
+    }));
+  }
+
+  async function refresh() {
+    if (inflight || !active || document.hidden) return;
+    inflight = true;
+    try {
+      const [d, hist, list] = await Promise.all([
+        post("/follow/v2/leader/leaderDetail", { leaderId: Number(LEADER_ID) }),
+        loadHistory(),
+        post("/follow/v1/leader/totalLeaderList", {})
+      ]);
+      detail = d;
+      history = hist;
+      curve = findCurve(list);
+      updatedAt = Date.now();
+      status = "ok";
+      render();
+    } catch (err) {
+      if (!detail) status = "fail";
+      render();
+    } finally {
+      inflight = false;
+    }
+  }
+
+  async function refreshKlines() {
+    if (!active || document.hidden) return;
+    try {
+      const [eth, btc] = await Promise.all([loadKlines("ETH"), loadKlines("BTC")]);
+      candles.ETH = eth;
+      candles.BTC = btc;
+      drawPrice();
+    } catch (err) {
+      /* keep previous candles */
+    }
+  }
+
+  function stat(label, value, tone) {
+    return `<div class="lx-stat"><span>${esc(label)}</span><strong class="${tone || ""}">${esc(value)}</strong></div>`;
+  }
+
+  function toneOf(v) {
+    const n = num(v);
+    if (n == null || n === 0) return "";
+    return n > 0 ? "is-up" : "is-down";
+  }
+
+  function render() {
+    const box = root();
+    if (!box || !built) return;
+    if (status === "loading" && !detail) {
+      box.innerHTML = `<p class="lx-status">${esc(t("loading"))}</p>`;
+      return;
+    }
+    if (status === "fail" && !detail) {
+      box.innerHTML = `<p class="lx-status">${esc(t("fail"))}</p>`;
+      return;
+    }
+    const d = detail || {};
+    const stamp = updatedAt ? when(updatedAt) : "—";
+    const rows = history.map((r) => {
+      const side = r.direction === "long" ? t("long") : t("short");
+      const sideClass = r.direction === "long" ? "is-up" : "is-down";
+      return `<tr>
+        <td>${esc(r.instrument)}</td>
+        <td class="${sideClass}">${esc(side)}</td>
+        <td>${esc(r.leverage)}x</td>
+        <td>${esc(px(r.openPrice))}</td>
+        <td>${esc(when(r.openTime))}</td>
+        <td>${esc(px(r.closePrice))}</td>
+        <td>${esc(when(r.closeTime))}</td>
+        <td class="${toneOf(r.profitRate)}">${esc(pct(r.profitRate))}</td>
+        <td class="${toneOf(r.netProfit)}">${esc(money(r.netProfit))}</td>
+      </tr>`;
+    }).join("");
+    const cards = history.map((r) => {
+      const side = r.direction === "long" ? t("long") : t("short");
+      const sideClass = r.direction === "long" ? "is-up" : "is-down";
+      return `<article class="lx-card">
+        <div class="lx-card-top">
+          <strong>${esc(r.instrument)} <span class="${sideClass}">${esc(side)}</span> ${esc(r.leverage)}x</strong>
+          <b class="${toneOf(r.netProfit)}">${esc(money(r.netProfit))}</b>
+        </div>
+        <div class="lx-card-grid">
+          <div><span>${esc(t("open"))}</span><b>${esc(px(r.openPrice))}</b> · ${esc(when(r.openTime))}</div>
+          <div><span>${esc(t("close"))}</span><b>${esc(px(r.closePrice))}</b> · ${esc(when(r.closeTime))}</div>
+          <div><span>${esc(t("rate"))}</span><b class="${toneOf(r.profitRate)}">${esc(pct(r.profitRate))}</b></div>
+        </div>
+      </article>`;
+    }).join("");
+
+    box.innerHTML = `
+      <header class="lx-head">
+        <div>
+          <h2>${esc(t("title"))}</h2>
+          <p>${esc(t("sub"))}</p>
+        </div>
+        <p class="lx-live"><i></i>${esc(t("live"))} · ${esc(t("updated"))} ${esc(stamp)}</p>
+      </header>
+      <section class="lx-block">
+        <h3>${esc(t("perf"))}</h3>
+        <div class="lx-stats">
+          ${stat(t("rate"), pct(d.profitRate), toneOf(d.profitRate))}
+          ${stat(t("amount"), money(d.profitAmount), toneOf(d.profitAmount))}
+          ${stat(t("win"), d.winRate == null ? "—" : (Number(d.winRate) * 100).toFixed(2) + "%")}
+          ${stat(t("copiers"), d.followerCount == null ? "—" : String(d.followerCount))}
+          ${stat(t("balance"), money(d.balance).replace(/^\+/, ""))}
+          ${stat(t("aum"), money(d.aum).replace(/^\+/, ""))}
+          ${stat(t("trades"), history.length ? String(history.length) : (d.positionCount == null ? "—" : String(d.positionCount)))}
+          ${stat(t("plr"), d.profitAndLossRatio || "—")}
+        </div>
+      </section>
+      <section class="lx-block">
+        <h3>${esc(t("pnlChart"))}</h3>
+        <canvas id="lx-pnl" class="lx-canvas" width="900" height="240"></canvas>
+      </section>
+      <section class="lx-block">
+        <div class="lx-chart-bar">
+          <h3>${esc(t("priceChart"))}</h3>
+          <div class="lx-tabs" role="tablist">
+            <button type="button" data-lx-sym="ETH" class="${symbol === "ETH" ? "is-on" : ""}">ETH</button>
+            <button type="button" data-lx-sym="BTC" class="${symbol === "BTC" ? "is-on" : ""}">BTC</button>
+          </div>
+        </div>
+        <p class="lx-legend">
+          <span class="lg-long">▲ ${esc(t("legendOpenLong"))}</span>
+          <span class="lg-short">▼ ${esc(t("legendOpenShort"))}</span>
+          <span class="lg-close">● ${esc(t("legendClose"))}</span>
+        </p>
+        <canvas id="lx-price" class="lx-canvas lx-price" width="900" height="360"></canvas>
+      </section>
+      <section class="lx-block">
+        <h3>${esc(t("openPos"))}</h3>
+        <p class="lx-note">${esc(t("openPosNote"))}</p>
+      </section>
+      <section class="lx-block">
+        <h3>${esc(t("history"))}</h3>
+        <div class="lx-cards">${cards || `<p class="lx-note">${esc(t("empty"))}</p>`}</div>
+        <div class="lx-table-wrap">
+          <table class="lx-table">
+            <thead><tr>
+              <th>${esc(t("pair"))}</th><th>${esc(t("side"))}</th><th>${esc(t("lev"))}</th>
+              <th>${esc(t("openPx"))}</th><th>${esc(t("openT"))}</th>
+              <th>${esc(t("closePx"))}</th><th>${esc(t("closeT"))}</th>
+              <th>${esc(t("rate"))}</th><th>${esc(t("pnl"))}</th>
+            </tr></thead>
+            <tbody>${rows || `<tr><td colspan="9">${esc(t("empty"))}</td></tr>`}</tbody>
+          </table>
+        </div>
+      </section>
+      <p class="lx-note">${esc(t("note"))}</p>
+    `;
+    drawPnl();
+    drawPrice();
+  }
+
+  function fit(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.floor(rect.width || 900));
+    const h = Math.max(180, Math.floor(rect.height || canvas.height));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawPnl() {
+    const canvas = document.getElementById("lx-pnl");
+    if (!canvas) return;
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const pts = curve.map((p) => ({ date: p.date, v: Number(p.value) })).filter((p) => Number.isFinite(p.v));
+    if (pts.length < 2) {
+      ctx.fillStyle = "#8a8076";
+      ctx.font = "13px sans-serif";
+      ctx.fillText("—", 12, 24);
+      return;
+    }
+    const pad = { l: 46, r: 12, t: 14, b: 28 };
+    const vals = pts.map((p) => p.v);
+    let min = Math.min(...vals, 0);
+    let max = Math.max(...vals, 0);
+    if (min === max) { min -= 0.01; max += 0.01; }
+    const x = (i) => pad.l + (i / (pts.length - 1)) * (w - pad.l - pad.r);
+    const y = (v) => pad.t + (1 - (v - min) / (max - min)) * (h - pad.t - pad.b);
+    ctx.strokeStyle = "#ddd3c5";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, y(0));
+    ctx.lineTo(w - pad.r, y(0));
+    ctx.stroke();
+    ctx.strokeStyle = "#8d3b32";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    pts.forEach((p, i) => { if (i === 0) ctx.moveTo(x(i), y(p.v)); else ctx.lineTo(x(i), y(p.v)); });
+    ctx.stroke();
+    ctx.fillStyle = "#8a8076";
+    ctx.font = "11px sans-serif";
+    ctx.fillText((max * 100).toFixed(1) + "%", 4, pad.t + 8);
+    ctx.fillText((min * 100).toFixed(1) + "%", 4, h - pad.b);
+    ctx.fillText(pts[0].date.slice(5), pad.l, h - 8);
+    ctx.fillText(pts[pts.length - 1].date.slice(5), w - pad.r - 32, h - 8);
+  }
+
+  function drawPrice() {
+    const canvas = document.getElementById("lx-price");
+    if (!canvas) return;
+    const { ctx, w, h } = fit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    let ks = candles[symbol] || [];
+    const tradesAll = history.filter((r) => r.instrument === symbol);
+    const opens = tradesAll.map((r) => num(r.openTime)).filter((n) => n != null);
+    if (opens.length && ks.length > 2) {
+      const start = Math.min(...opens) - 8 * 60 * 60 * 1000;
+      const sliced = ks.filter((k) => k.t >= start);
+      if (sliced.length >= 2) ks = sliced;
+    }
+    if (ks.length < 2) {
+      ctx.fillStyle = "#8a8076";
+      ctx.font = "13px sans-serif";
+      ctx.fillText(t("loading"), 12, 24);
+      return;
+    }
+    const trades = tradesAll;
+    const pad = { l: 52, r: 12, t: 16, b: 26 };
+    priceMarks = [];
+    let min = Math.min(...ks.map((k) => k.l));
+    let max = Math.max(...ks.map((k) => k.h));
+    const from = ks[0].t - 15 * 60 * 1000;
+    const to = ks[ks.length - 1].t + 15 * 60 * 1000;
+    trades.forEach((r) => {
+      [[r.openTime, r.openPrice], [r.closeTime, r.closePrice]].forEach(([tm, p]) => {
+        const ts = num(tm);
+        const n = num(p);
+        if (ts != null && n != null && ts >= from && ts <= to) {
+          min = Math.min(min, n);
+          max = Math.max(max, n);
+        }
+      });
+    });
+    const span = max - min || 1;
+    min -= span * 0.04;
+    max += span * 0.04;
+    const plotW = w - pad.l - pad.r;
+    const plotH = h - pad.t - pad.b;
+    const cw = plotW / ks.length;
+    const xAt = (time) => {
+      if (time <= ks[0].t) return pad.l + cw / 2;
+      if (time >= ks[ks.length - 1].t) return pad.l + (ks.length - 0.5) * cw;
+      let i = 0;
+      while (i < ks.length - 1 && ks[i + 1].t <= time) i += 1;
+      const next = ks[i + 1] ? ks[i + 1].t : ks[i].t + 15 * 60 * 1000;
+      const frac = (time - ks[i].t) / Math.max(1, next - ks[i].t);
+      return pad.l + (i + frac) * cw + cw / 2;
+    };
+    const yAt = (price) => pad.t + (1 - (price - min) / (max - min)) * plotH;
+
+    ctx.strokeStyle = "#e6ddd0";
+    ctx.fillStyle = "#8a8076";
+    ctx.font = "11px sans-serif";
+    for (let g = 0; g <= 4; g++) {
+      const v = min + (max - min) * (g / 4);
+      const yy = yAt(v);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yy);
+      ctx.lineTo(w - pad.r, yy);
+      ctx.stroke();
+      ctx.fillText(v.toFixed(symbol === "BTC" ? 0 : 1), 4, yy + 3);
+    }
+
+    ks.forEach((k, i) => {
+      const cx = pad.l + i * cw + cw / 2;
+      const up = k.c >= k.o;
+      ctx.strokeStyle = up ? "#1d6b45" : "#b23c2e";
+      ctx.fillStyle = up ? "#1d6b45" : "#b23c2e";
+      ctx.beginPath();
+      ctx.moveTo(cx, yAt(k.h));
+      ctx.lineTo(cx, yAt(k.l));
+      ctx.stroke();
+      const top = yAt(Math.max(k.o, k.c));
+      const bot = yAt(Math.min(k.o, k.c));
+      const bw = Math.max(1.2, cw * 0.62);
+      ctx.fillRect(cx - bw / 2, top, bw, Math.max(1, bot - top));
+    });
+
+    function tri(x, y, up, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      if (up) {
+        ctx.moveTo(x, y - 7);
+        ctx.lineTo(x - 5, y + 4);
+        ctx.lineTo(x + 5, y + 4);
+      } else {
+        ctx.moveTo(x, y + 7);
+        ctx.lineTo(x - 5, y - 4);
+        ctx.lineTo(x + 5, y - 4);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    trades.forEach((r) => {
+      const ct = num(r.closeTime);
+      const cp = num(r.closePrice);
+      if (ct != null && cp != null && ct >= ks[0].t - 15 * 60 * 1000) {
+        const x = xAt(ct);
+        const y = yAt(cp);
+        ctx.beginPath();
+        ctx.fillStyle = "#1c1916";
+        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fbf8f3";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        priceMarks.push({ x, y, text: t("close") + " " + r.instrument + " " + px(cp) + " · " + when(ct) });
+      }
+    });
+    trades.forEach((r) => {
+      const ot = num(r.openTime);
+      const op = num(r.openPrice);
+      if (ot != null && op != null && ot >= ks[0].t - 15 * 60 * 1000) {
+        const long = r.direction === "long";
+        const x = xAt(ot);
+        const y = yAt(op);
+        tri(x, y, long, long ? "#1d6b45" : "#b23c2e");
+        const side = long ? t("legendOpenLong") : t("legendOpenShort");
+        priceMarks.push({ x, y, text: side + " " + r.instrument + " " + px(op) + " · " + when(ot) });
+      }
+    });
+
+    const fmt = (ms) => when(ms).slice(0, 5);
+    ctx.fillStyle = "#8a8076";
+    ctx.fillText(fmt(ks[0].t), pad.l, h - 8);
+    ctx.fillText(fmt(ks[ks.length - 1].t), w - pad.r - 36, h - 8);
+  }
+
+
+  function tipEl() {
+    let el = document.getElementById("lx-tip");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "lx-tip";
+      el.hidden = true;
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function onMove(e) {
+    const canvas = e.target.closest && e.target.closest("#lx-price");
+    const tip = tipEl();
+    if (!canvas || !priceMarks.length) { tip.hidden = true; return; }
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const near = priceMarks
+      .map((m) => ({ m, d: Math.hypot(m.x - x, m.y - y) }))
+      .filter((o) => o.d <= 14)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 4);
+    if (!near.length) { tip.hidden = true; return; }
+    const seen = new Set();
+    const lines = [];
+    near.forEach((o) => { if (!seen.has(o.m.text)) { seen.add(o.m.text); lines.push(o.m.text); } });
+    tip.textContent = lines.join("\n");
+    tip.hidden = false;
+    tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + "px";
+    tip.style.top = Math.min(window.innerHeight - 80, e.clientY + 12) + "px";
+  }
+
+  function onClick(e) {
+    const btn = e.target.closest("[data-lx-sym]");
+    if (!btn) return;
+    symbol = btn.getAttribute("data-lx-sym");
+    render();
+  }
+
+  function build() {
+    const box = root();
+    if (!box) return;
+    built = true;
+    box.addEventListener("click", onClick);
+    box.addEventListener("pointermove", onMove);
+    box.addEventListener("pointerleave", () => { tipEl().hidden = true; });
+    window.addEventListener("resize", () => { if (active) { drawPnl(); drawPrice(); } });
+    render();
+  }
+
+  function setActive(on) {
+    on = !!on;
+    if (on && !built) build();
+    if (on === active) return;
+    active = on;
+    if (on) {
+      refresh();
+      refreshKlines();
+      if (!timer) timer = setInterval(refresh, POLL_MS);
+      if (!klineTimer) klineTimer = setInterval(refreshKlines, KLINE_MS);
+    } else {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (klineTimer) { clearInterval(klineTimer); klineTimer = null; }
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && active) { refresh(); refreshKlines(); }
+  });
+
+  window.BTC007_LIANGXI = {
+    setActive,
+    rerender() { if (built) render(); }
+  };
+})();

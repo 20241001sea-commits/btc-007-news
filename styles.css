@@ -2204,7 +2204,10 @@ body[data-trader="1"] #feed-status,
 body[data-trader="1"] #feed-sentinel,
 body[data-paper="1"] #feed,
 body[data-paper="1"] #feed-status,
-body[data-paper="1"] #feed-sentinel { display: none !important; }
+body[data-paper="1"] #feed-sentinel,
+body[data-liangxi="1"] #feed,
+body[data-liangxi="1"] #feed-status,
+body[data-liangxi="1"] #feed-sentinel { display: none !important; }
 
 /* kol-trading channel: news-style list, one compact row per trader. */
 .kol-view {

@@ -1,0 +1,61 @@
+/* 凉兮带单 module, warm paper */
+.lx-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin: 4px 0 14px; }
+.lx-head h2 { margin: 0; font-family: "Fraunces", "Noto Serif SC", serif; font-size: 32px; line-height: 1.05; color: #1c1916; }
+.lx-head p { margin: 4px 0 0; color: #8a6232; }
+.lx-live { margin: 0; color: #5e564e; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.lx-live i { width: 7px; height: 7px; border-radius: 50%; background: #1d6b45; display: inline-block; }
+.lx-block { margin: 0 0 18px; padding-top: 10px; border-top: 1px solid #ddd3c5; }
+.lx-block h3 { margin: 0 0 8px; font-size: 15px; font-weight: 650; color: #1c1916; }
+.lx-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; }
+.lx-stat span { display: block; color: #8a8076; font-size: 12px; }
+.lx-stat strong { display: block; margin-top: 2px; font-size: 18px; font-weight: 650; color: #1c1916; }
+.lx-stat strong.is-up, .lx-table .is-up { color: #1d6b45; }
+.lx-stat strong.is-down, .lx-table .is-down { color: #b23c2e; }
+.lx-canvas { width: 100%; height: 240px; display: block; background: transparent; }
+.lx-price { height: 360px; }
+.lx-chart-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lx-tabs { display: flex; gap: 8px; }
+.lx-tabs button { background: transparent; border: 0; border-bottom: 1px solid transparent; color: #8a8076; font: inherit; cursor: pointer; padding: 2px 2px 3px; }
+.lx-tabs button.is-on { color: #8d3b32; border-bottom-color: #8d3b32; }
+.lx-legend { display: flex; gap: 14px; margin: 0 0 6px; font-size: 12px; color: #5e564e; }
+.lg-long { color: #1d6b45; }
+.lg-short { color: #b23c2e; }
+.lx-table-wrap { overflow-x: auto; }
+.lx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lx-table th, .lx-table td { text-align: right; padding: 7px 8px; border-bottom: 1px solid #e6ddd0; white-space: nowrap; }
+.lx-table th:first-child, .lx-table td:first-child, .lx-table th:nth-child(2), .lx-table td:nth-child(2) { text-align: left; }
+.lx-table th { color: #8a8076; font-weight: 550; }
+.lx-note, .lx-status { color: #5e564e; font-size: 13px; }
+@media (max-width: 767px) {
+  .lx-head h2 { font-size: 26px; }
+  .lx-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lx-price { height: 300px; }
+}
+
+body[data-liangxi="1"] .feed-toolbar { display: none; }
+.lx-cards { display: none; }
+@media (max-width: 767px) {
+  .lx-table-wrap { display: none; }
+  .lx-cards { display: flex; flex-direction: column; gap: 8px; }
+  .lx-card { border-bottom: 1px solid #e6ddd0; padding: 8px 0 10px; }
+  .lx-card-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .lx-card-top strong { font-size: 15px; }
+  .lx-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 6px; font-size: 13px; }
+  .lx-card-grid span { color: #8a8076; display: block; font-size: 12px; }
+  .lx-card-grid b { font-weight: 600; }
+}
+
+#lx-tip {
+  position: fixed;
+  z-index: 80;
+  max-width: 240px;
+  padding: 6px 8px;
+  background: #fbf8f3;
+  color: #1c1916;
+  border: 1px solid #ddd3c5;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-line;
+  pointer-events: none;
+}
+#lx-tip[hidden] { display: none; }
