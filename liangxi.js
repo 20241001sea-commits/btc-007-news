@@ -55,6 +55,7 @@
       range1d: "近1天",
       range3d: "近3天",
       rangeAll: "全部",
+      noTrades: "该时段无开平仓",
       closeBy: "平仓方式",
       liq: "爆仓",
       partial: "强制减仓",
@@ -106,6 +107,7 @@
       range1d: "1D",
       range3d: "3D",
       rangeAll: "All",
+      noTrades: "No trades in this range",
       closeBy: "Closed by",
       liq: "Liquidated",
       partial: "Partial liquidation",
@@ -327,6 +329,24 @@
   }
 
 
+  // CoinW returns one history row per partial close. Rows of the same position
+  // share openId/openTime, but later rows can carry an updated average openPrice,
+  // so the open marker uses the openPrice of the earliest-closed row.
+  function openRows(trades) {
+    const best = new Map();
+    trades.forEach((r, i) => {
+      const id = r && r.openId;
+      const key = id !== null && id !== undefined && id !== ""
+        ? "id:" + id
+        : "row:" + [r && r.instrument, r && r.direction, r && r.openTime, i].join("|");
+      const ct = num(r && r.closeTime);
+      const rank = ct == null ? Infinity : ct;
+      const prev = best.get(key);
+      if (!prev || rank < prev.rank) best.set(key, { r, rank });
+    });
+    return [...best.values()].map((x) => x.r);
+  }
+
   function isLiq(r) {
     const by = r && r.liquidateBy;
     return by === "coerceClose" || by === "coerceCloseV2";
@@ -545,21 +565,29 @@
       return;
     }
     const trades = tradesAll;
+    const opensDedup = openRows(tradesAll);
     const pad = { l: 52, r: 12, t: 16, b: 26 };
     priceMarks = [];
     let min = Math.min(...ks.map((k) => k.l));
     let max = Math.max(...ks.map((k) => k.h));
     const from = ks[0].t - 15 * 60 * 1000;
     const to = ks[ks.length - 1].t + 15 * 60 * 1000;
+    const inView = (ts) => ts != null && ts >= from && ts <= to;
     trades.forEach((r) => {
-      [[r.openTime, r.openPrice], [r.closeTime, r.closePrice]].forEach(([tm, p]) => {
-        const ts = num(tm);
-        const n = num(p);
-        if (ts != null && n != null && ts >= from && ts <= to) {
-          min = Math.min(min, n);
-          max = Math.max(max, n);
-        }
-      });
+      const ts = num(r.closeTime);
+      const n = num(r.closePrice);
+      if (inView(ts) && n != null) {
+        min = Math.min(min, n);
+        max = Math.max(max, n);
+      }
+    });
+    opensDedup.forEach((r) => {
+      const ts = num(r.openTime);
+      const n = num(r.openPrice);
+      if (inView(ts) && n != null) {
+        min = Math.min(min, n);
+        max = Math.max(max, n);
+      }
     });
     const span = max - min || 1;
     min -= span * 0.04;
@@ -636,7 +664,7 @@
         });
       }
     });
-    trades.forEach((r) => {
+    opensDedup.forEach((r) => {
       const ot = num(r.openTime);
       const op = num(r.openPrice);
       if (ot != null && op != null && ot >= ks[0].t - 15 * 60 * 1000 && ot <= ks[ks.length - 1].t + 15 * 60 * 1000) {
@@ -683,6 +711,20 @@
       }
       priceMarks.push({ x: m.x, y: m.y, text: m.text });
     });
+
+    if (!pending.length) {
+      const label = t("noTrades");
+      ctx.font = "12px sans-serif";
+      const tw = ctx.measureText(label).width;
+      const cx = pad.l + plotW / 2;
+      const cy = pad.t + 14;
+      ctx.fillStyle = "rgba(251, 248, 243, 0.85)";
+      ctx.fillRect(cx - tw / 2 - 8, cy - 12, tw + 16, 20);
+      ctx.fillStyle = "#8a8076";
+      ctx.textAlign = "center";
+      ctx.fillText(label, cx, cy + 3);
+      ctx.textAlign = "start";
+    }
 
     const fmt = (ms) => when(ms).slice(0, 5);
     ctx.fillStyle = "#8a8076";
