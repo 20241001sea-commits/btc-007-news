@@ -56,6 +56,7 @@
       range3d: "近3天",
       rangeAll: "全部",
       noTrades: "该时段无开平仓",
+      klineFail: "K 线数据暂时无法加载，稍后自动重试",
       closeBy: "平仓方式",
       liq: "爆仓",
       partial: "强制减仓",
@@ -108,6 +109,7 @@
       range3d: "3D",
       rangeAll: "All",
       noTrades: "No trades in this range",
+      klineFail: "K-line data is unavailable right now; retrying automatically",
       closeBy: "Closed by",
       liq: "Liquidated",
       partial: "Partial liquidation",
@@ -128,6 +130,9 @@
   let history = [];
   let curve = [];
   let candles = { ETH: [], BTC: [] };
+  let klineFailed = { ETH: false, BTC: false };
+  let klineSource = { ETH: "", BTC: "" };
+  let klineInflight = false;
   let symbol = "ETH";
   let range = "1d";
   let status = "loading";
@@ -272,18 +277,77 @@
     return series.concat([{ date: today, value: rate }]);
   }
 
+  const KLINE_TIMEOUT_MS = 8000;
+  // Sources in priority order. CoinW futures first: same venue as the trades and
+  // ~15 days of 15m candles. Binance futures (fapi) answers 451 from some regions,
+  // so it is last; Binance's public market-data host and Gate futures come before it.
+  const KLINE_SOURCES = [
+    {
+      name: "coinw",
+      url: (sym) => "https://futuresapi.coinw.com/v1/markets/quotes/swap/" + sym + "/candles?granularity=15&limit=1500",
+      parse: (j) => {
+        if (!j || j.code !== 0 || !Array.isArray(j.data)) throw new Error("coinw kline payload");
+        return j.data.map((k) => ({ t: Number(k[0]), o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) }));
+      }
+    },
+    {
+      name: "binance-vision",
+      url: (sym) => "https://data-api.binance.vision/api/v3/klines?symbol=" + sym + "USDT&interval=15m&limit=1000",
+      parse: (j) => {
+        if (!Array.isArray(j)) throw new Error("vision kline payload");
+        return j.map((k) => ({ t: Number(k[0]), o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) }));
+      }
+    },
+    {
+      name: "gate",
+      url: (sym) => "https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=" + sym + "_USDT&interval=15m&limit=1000",
+      parse: (j) => {
+        if (!Array.isArray(j)) throw new Error("gate kline payload");
+        return j.map((k) => ({ t: Number(k.t) * 1000, o: Number(k.o), h: Number(k.h), l: Number(k.l), c: Number(k.c) }));
+      }
+    },
+    {
+      name: "binance-fapi",
+      url: (sym) => "https://fapi.binance.com/fapi/v1/klines?symbol=" + sym + "USDT&interval=15m&limit=1500",
+      parse: (j) => {
+        if (!Array.isArray(j)) throw new Error("fapi kline payload");
+        return j.map((k) => ({ t: Number(k[0]), o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) }));
+      }
+    }
+  ];
+
+  async function fetchJsonTimeout(url) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), KLINE_TIMEOUT_MS) : null;
+    try {
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!res.ok) throw new Error("kline " + res.status);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function cleanCandles(list) {
+    const out = list
+      .filter((k) => Number.isFinite(k.t) && [k.o, k.h, k.l, k.c].every((v) => Number.isFinite(v) && v > 0))
+      .sort((a, b) => a.t - b.t);
+    if (out.length < 2) throw new Error("kline empty");
+    return out;
+  }
+
   async function loadKlines(sym) {
-    const url = "https://fapi.binance.com/fapi/v1/klines?symbol=" + sym + "USDT&interval=15m&limit=1500";
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("kline " + res.status);
-    const raw = await res.json();
-    return raw.map((k) => ({
-      t: Number(k[0]),
-      o: Number(k[1]),
-      h: Number(k[2]),
-      l: Number(k[3]),
-      c: Number(k[4])
-    }));
+    let lastErr = null;
+    for (const src of KLINE_SOURCES) {
+      try {
+        const list = cleanCandles(src.parse(await fetchJsonTimeout(src.url(sym))));
+        klineSource[sym] = src.name;
+        return list;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("kline unavailable");
   }
 
   async function refresh() {
@@ -317,14 +381,21 @@
   }
 
   async function refreshKlines() {
-    if (!active || document.hidden) return;
+    if (!active || document.hidden || klineInflight) return;
+    klineInflight = true;
     try {
-      const [eth, btc] = await Promise.all([loadKlines("ETH"), loadKlines("BTC")]);
-      candles.ETH = eth;
-      candles.BTC = btc;
+      await Promise.all(["ETH", "BTC"].map(async (sym) => {
+        try {
+          candles[sym] = await loadKlines(sym);
+          klineFailed[sym] = false;
+        } catch (err) {
+          // Keep previously loaded candles; otherwise show the K-line error hint.
+          if (!candles[sym].length) klineFailed[sym] = true;
+        }
+      }));
       drawPrice();
-    } catch (err) {
-      /* keep previous candles */
+    } finally {
+      klineInflight = false;
     }
   }
 
@@ -561,7 +632,7 @@
     if (ks.length < 2) {
       ctx.fillStyle = "#8a8076";
       ctx.font = "13px sans-serif";
-      ctx.fillText(t("loading"), 12, 24);
+      ctx.fillText(klineFailed[symbol] ? t("klineFail") : t("loading"), 12, 24);
       return;
     }
     const trades = tradesAll;
@@ -814,6 +885,7 @@
 
   window.BTC007_LIANGXI = {
     setActive,
-    rerender() { if (built) render(); }
+    rerender() { if (built) render(); },
+    klineSources() { return Object.assign({}, klineSource); }
   };
 })();
