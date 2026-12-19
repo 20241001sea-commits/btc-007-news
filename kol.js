@@ -1228,7 +1228,52 @@
     } else if (feed.status === "error") {
       summary = t("load_failed");
     }
-    return { status, statusText, main, mainTone, sub, summary };
+    const d = s && s.detail ? s.detail : null;
+    const orders = s && Array.isArray(s.orders) ? s.orders : [];
+    const posList = s && s.positions != null ? posRows(s.positions) : [];
+    const bal = d ? num(d.marginBalance) : null;
+    const mddRaw = stt ? num(stt.mdd) : null;
+    const winRaw = stt ? num(stt.winRate) : null;
+    let maxNotional = 0;
+    for (const o of orders) {
+      const q = num(o.executedQty), p = num(o.avgPrice);
+      if (q != null && p != null) maxNotional = Math.max(maxNotional, Math.abs(q * p));
+    }
+    const levs = [];
+    for (const p of posList) {
+      const lv = num(p.leverage);
+      if (lv != null && lv > 0) levs.push(lv);
+      const q = num(p.positionAmount != null ? p.positionAmount : p.positionAmt);
+      const mp = num(p.markPrice != null ? p.markPrice : p.entryPrice);
+      if (q != null && mp != null) maxNotional = Math.max(maxNotional, Math.abs(q * mp));
+    }
+    let tradesPerDay = null;
+    if (orders.length >= 2) {
+      const times = orders.map((o) => num(o.orderTime)).filter((x) => x != null && x > 0);
+      if (times.length >= 2) {
+        const spanDays = Math.max(0.25, (Math.max(...times) - Math.min(...times)) / 86400000);
+        tradesPerDay = orders.length / spanDays;
+      }
+    }
+    const metrics = {
+      ready: !!(s && s.loaded && (stt || d || orders.length)),
+      roiPct: roiNum,
+      pnl: pnlNum,
+      monthPnl: null,
+      winRatePct: winRaw,
+      mddPct: mddRaw != null ? Math.abs(mddRaw) : null,
+      avgLeverage: levs.length ? levs.reduce((a, b) => a + b, 0) / levs.length : null,
+      maxLeverage: levs.length ? Math.max(...levs) : null,
+      positionMultiple: bal != null && bal > 0 && maxNotional > 0 ? maxNotional / bal : null,
+      tradesPerDay,
+      tradeCount: orders.length,
+      liqKnown: false,
+      liqCount: 0,
+      liqRatePct: null,
+      accountValue: bal,
+      openCount: posList.length
+    };
+    return { status, statusText, main, mainTone, sub, summary, metrics };
   }
   async function fetchSummary() {
     if (document.hidden || feed.inflight) return;

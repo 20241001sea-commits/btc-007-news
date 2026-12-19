@@ -775,7 +775,75 @@
     } else if (perp || snap) {
       summary = t("noOpen");
     }
-    return { status: st, statusText, main, mainTone, sub, summary };
+    const monthPnl = lastOf((portOf("month") || {}).pnlHistory);
+    const avHist = (portOf("allTime") || {}).accountValueHistory;
+    let peakEq = 0;
+    let mddPct = null;
+    if (Array.isArray(avHist) && avHist.length >= 2) {
+      let peak = 0;
+      let maxDd = 0;
+      for (const pt of avHist) {
+        const v = num(Array.isArray(pt) ? pt[1] : pt && pt.v);
+        if (v == null) continue;
+        if (v > peak) peak = v;
+        if (peak > 100 && v < peak) {
+          const dd = ((peak - Math.max(0, v)) / peak) * 100;
+          if (dd > maxDd) maxDd = dd;
+        }
+      }
+      peakEq = peak;
+      if (peak > 100) mddPct = Math.min(100, maxDd);
+    }
+    const closedPerp = pos.filter((p) => p.market !== "spot" && num(p.pnl) != null);
+    const winRatePct = closedPerp.length
+      ? (closedPerp.filter((p) => num(p.pnl) > 0).length / closedPerp.length) * 100
+      : null;
+    const liqCount = pos.filter((p) => !!p.liq).length;
+    const levs = [];
+    for (const item of openList) {
+      const lv = item && item.position && item.position.leverage ? num(item.position.leverage.value) : null;
+      if (lv != null && lv > 0) levs.push(lv);
+    }
+    let positionMultiple = null;
+    const ntl = num(ms.totalNtlPos);
+    if (ntl != null && ntl > 0 && acct != null && acct > 100) {
+      positionMultiple = Math.abs(ntl) / acct;
+    } else if (peakEq > 1000 && pos.length) {
+      let maxNtl = 0;
+      for (const p of pos) {
+        const sz = num(p.closeSz) || num(p.openSz) || 0;
+        const px = num(p.avgClose) || num(p.avgOpen) || 0;
+        if (sz > 0 && px > 0) maxNtl = Math.max(maxNtl, sz * px);
+      }
+      if (maxNtl > 0) positionMultiple = maxNtl / peakEq;
+    }
+    let tradesPerDay = null;
+    if (pos.length >= 2) {
+      const times = pos.map((p) => num(p.closeT) || num(p.openT)).filter((x) => x != null && x > 0);
+      if (times.length >= 2) {
+        const spanDays = Math.max(0.25, (Math.max(...times) - Math.min(...times)) / 86400000);
+        tradesPerDay = pos.length / spanDays;
+      }
+    }
+    const metrics = {
+      ready: !!(portfolio || snap || perp),
+      roiPct: null,
+      pnl: allPnl,
+      monthPnl,
+      winRatePct,
+      mddPct,
+      avgLeverage: levs.length ? levs.reduce((a, b) => a + b, 0) / levs.length : null,
+      maxLeverage: levs.length ? Math.max(...levs) : null,
+      positionMultiple,
+      tradesPerDay,
+      tradeCount: pos.length,
+      liqKnown: pos.length > 0,
+      liqCount,
+      liqRatePct: pos.length ? (liqCount / pos.length) * 100 : null,
+      accountValue: acct,
+      openCount: openList.length
+    };
+    return { status: st, statusText, main, mainTone, sub, summary, metrics };
   }
 
   window.BTC007_MAJI = {

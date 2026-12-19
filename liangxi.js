@@ -902,16 +902,57 @@
     if (history.length) {
       const r = history[0];
       const side = r.direction === "long" ? t("long") : t("short");
-      const isLiq = /liq|强平|爆仓/i.test(String(r.closeType || r.closeBy || ""));
+      const isLiqRow = isLiq(r) || /liq|强平|爆仓/i.test(String(r.closeType || r.closeBy || ""));
       summary = isZh
-        ? `未公开持仓 · 最近${isLiq ? t("liq") : t("close")} ${r.instrument} ${side} ${money(r.netProfit)}`
-        : `Positions hidden · Last ${isLiq ? t("liq") : t("close")} ${r.instrument} ${side} ${money(r.netProfit)}`;
+        ? `未公开持仓 · 最近${isLiqRow ? t("liq") : t("close")} ${r.instrument} ${side} ${money(r.netProfit)}`
+        : `Positions hidden · Last ${isLiqRow ? t("liq") : t("close")} ${r.instrument} ${side} ${money(r.netProfit)}`;
     } else if (status === "fail") {
       summary = t("fail");
     } else if (detail) {
       summary = isZh ? "未公开持仓 · 暂无历史记录" : "Positions hidden · No closed trades";
     }
-    return { status: st, statusText, main, mainTone, sub, summary };
+    const roiRaw = detail ? num(detail.profitRate) : null;
+    const pnlRaw = detail ? num(detail.profitAmount) : null;
+    const winDetail = detail ? num(detail.winRate) : null;
+    let winRatePct = winDetail != null ? (Math.abs(winDetail) <= 1 ? winDetail * 100 : winDetail) : null;
+    if (winRatePct == null && history.length >= 3) {
+      const scored = history.filter((r) => num(r.netProfit) != null);
+      if (scored.length) winRatePct = (scored.filter((r) => num(r.netProfit) > 0).length / scored.length) * 100;
+    }
+    const levs = history.map((r) => num(r.leverage)).filter((x) => x != null && x > 0);
+    const liqCount = history.filter((r) => isLiq(r) || /liq|强平|爆仓/i.test(String(r.closeType || r.closeBy || ""))).length;
+    let tradesPerDay = null;
+    if (history.length >= 2) {
+      const times = history.map((r) => num(r.closeTime) || num(r.openTime)).filter((x) => x != null && x > 0);
+      if (times.length >= 2) {
+        const spanDays = Math.max(0.25, (Math.max(...times) - Math.min(...times)) / 86400000);
+        tradesPerDay = history.length / spanDays;
+      }
+    }
+    let mddPct = null;
+    const mddCand = detail ? (num(detail.maxDrawdown) ?? num(detail.maxDrawdownRate) ?? num(detail.mdd)) : null;
+    if (mddCand != null) {
+      mddPct = Math.abs(mddCand) <= 1 ? Math.abs(mddCand) * 100 : Math.abs(mddCand);
+    }
+    const metrics = {
+      ready: !!(detail || history.length),
+      roiPct: roiRaw != null ? roiRaw * 100 : null,
+      pnl: pnlRaw,
+      monthPnl: null,
+      winRatePct,
+      mddPct,
+      avgLeverage: levs.length ? levs.reduce((a, b) => a + b, 0) / levs.length : null,
+      maxLeverage: levs.length ? Math.max(...levs) : null,
+      positionMultiple: null,
+      tradesPerDay,
+      tradeCount: history.length,
+      liqKnown: history.length > 0,
+      liqCount,
+      liqRatePct: history.length ? (liqCount / history.length) * 100 : null,
+      accountValue: null,
+      openCount: 0
+    };
+    return { status: st, statusText, main, mainTone, sub, summary, metrics };
   }
 
   window.BTC007_LIANGXI = {

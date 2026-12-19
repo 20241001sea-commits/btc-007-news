@@ -1,4 +1,4 @@
-/* BTC-007 News — 交易员开单（统一卡片切换模块） */
+/* BTC-007 News — 交易员开单（统一卡片切换模块 + AI 表现评估） */
 body[data-trader-orders="1"] #feed,
 body[data-trader-orders="1"] #feed-status,
 body[data-trader-orders="1"] #feed-sentinel,
@@ -34,13 +34,13 @@ body[data-trader-orders="1"] .feed-toolbar {
   border: 1px solid #ddd3c5;
   border-radius: 2px;
   box-shadow: none;
-  padding: 12px 14px;
+  padding: 10px 14px;
   cursor: pointer;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto auto auto;
   column-gap: 5px;
-  row-gap: 7px;
+  row-gap: 5px;
   align-items: baseline;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
@@ -58,7 +58,7 @@ body[data-trader-orders="1"] .feed-toolbar {
   background: #f3e4dc;
   border: 1px solid #8d3b32;
   border-top-width: 2px;
-  padding-top: 11px;
+  padding-top: 9px;
 }
 
 .to-id {
@@ -92,6 +92,9 @@ body[data-trader-orders="1"] .feed-toolbar {
 
 @media (min-width: 768px) {
   .to-card.is-active .to-st {
+    display: none;
+  }
+  .to-ai-pill.to-ai-pill-m {
     display: none;
   }
 }
@@ -183,7 +186,7 @@ body[data-trader-orders="1"] .feed-toolbar {
   grid-column: 1 / -1;
   grid-row: 3;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3;
   color: #5e564e;
   white-space: nowrap;
   overflow: hidden;
@@ -191,11 +194,227 @@ body[data-trader-orders="1"] .feed-toolbar {
   min-width: 0;
 }
 
+/* 桌面卡片底部 AI 评分微条（单行不换行、超出隐藏） */
+.to-ai-row {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.to-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.to-ai-pill.is-good {
+  color: #1d6b45;
+  background: #e8f2ec;
+}
+
+.to-ai-pill.is-mid {
+  color: #8a6232;
+  background: #f5eee2;
+}
+
+.to-ai-pill.is-risk {
+  color: #b23c2e;
+  background: #f7e7e4;
+}
+
+.to-ai-pill.is-na {
+  color: #8a8076;
+  background: #efe8dc;
+  font-weight: 600;
+}
+
+.to-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: #5e564e;
+  border: 1px solid #ddd3c5;
+  background: transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.to-tag.is-risk {
+  color: #b23c2e;
+  border-color: #e5c2bc;
+}
+
 .to-detail {
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid #cbbfaf;
   min-width: 0;
+}
+
+/* 详情区顶部「AI 表现评估」紧凑面板 */
+.to-ai-panel {
+  background: #fbf8f3;
+  border: 1px solid #ddd3c5;
+  border-left: 2px solid #8d3b32;
+  border-radius: 2px;
+  box-shadow: none;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.to-ai-panel[hidden] {
+  display: none;
+}
+
+.to-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.to-ai-head-left {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.to-ai-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1c1916;
+  white-space: nowrap;
+}
+
+.to-ai-score-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.to-ai-score {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: #8a8076;
+}
+
+.to-ai-score.is-good { color: #1d6b45; }
+.to-ai-score.is-mid  { color: #8a6232; }
+.to-ai-score.is-risk { color: #b23c2e; }
+.to-ai-score.is-na   { color: #8a8076; }
+
+.to-ai-denom {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8a8076;
+}
+
+.to-ai-tags {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.to-ai-dims {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.to-ai-dim {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.to-ai-dim-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.to-ai-dim-label {
+  color: #5e564e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.to-ai-dim-val {
+  font-weight: 700;
+  color: #8a8076;
+  flex-shrink: 0;
+}
+
+.to-ai-dim-val.is-good { color: #1d6b45; }
+.to-ai-dim-val.is-mid  { color: #8a6232; }
+.to-ai-dim-val.is-risk { color: #b23c2e; }
+
+.to-ai-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: #eae2d6;
+  overflow: hidden;
+}
+
+.to-ai-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: #8a8076;
+  transition: width 220ms ease;
+}
+
+.to-ai-bar-fill.is-good { background: #1d6b45; }
+.to-ai-bar-fill.is-mid  { background: #8a6232; }
+.to-ai-bar-fill.is-risk { background: #b23c2e; }
+
+.to-ai-foot {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #1c1916;
+  margin: 0;
+}
+
+.to-ai-note {
+  font-size: 11px;
+  color: #8a8076;
+  margin-left: 6px;
+  white-space: nowrap;
 }
 
 /* 省去下方重复大标题，只保留更新时间与源链接 */
@@ -275,8 +494,35 @@ body[data-trader-orders="1"] .feed-toolbar {
     grid-row: 2;
   }
 
+  /* 手机端不加第 3 行、卡片上不放标签，只在第 2 行嵌 AI 分数微标 */
+  .to-ai-row {
+    display: none;
+  }
+
+  .to-ai-pill-m {
+    display: inline-flex;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
   .to-detail {
     margin-top: 12px;
     padding-top: 12px;
+  }
+
+  .to-ai-panel {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .to-ai-dims {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+
+  .to-ai-note {
+    display: inline-block;
+    margin-left: 4px;
   }
 }
