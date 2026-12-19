@@ -1,0 +1,28 @@
+/* 麻吉大兄弟 module: reuses 凉兮 (.lx-*) visual language; only small additions here. */
+body[data-maji="1"] #feed,
+body[data-maji="1"] #feed-status,
+body[data-maji="1"] #feed-sentinel,
+body[data-maji="1"] .feed-toolbar { display: none !important; }
+.mj-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mj-addr { color: #8a6232; text-decoration: underline dotted; font-variant-numeric: tabular-nums; }
+.mj-defs { margin: 8px 0 0; line-height: 1.55; font-size: 12px; }
+.mj-warn { color: #9b1d4a; margin: 4px 0 0; }
+.mj-badge-pre { color: #6b5b45; background: #efe6d8; }
+.mj-flags { text-align: left !important; }
+.mj-empty-hint { color: #8a6232; font-weight: 600; }
+.mj-open-table { max-width: 720px; }
+#mj-tip {
+  position: fixed; z-index: 80; max-width: 260px; padding: 6px 8px;
+  background: #fbf8f3; color: #1c1916; border: 1px solid #ddd3c5;
+  font-size: 12px; line-height: 1.45; white-space: pre-line; pointer-events: none;
+}
+#mj-tip[hidden] { display: none; }
+@media (max-width: 767px) {
+  .mj-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#maji-view .lx-table th, #maji-view .lx-table td { padding: 6px 5px; }
+#maji-view .lx-table .lx-badge { margin-left: 2px; padding: 0 4px; font-size: 11px; }
+#maji-view .lx-table td .mj-flags { display: block; margin-top: 2px; text-align: left; }
+#maji-view .lx-table td .mj-flags .lx-badge { display: inline-block; margin: 1px 2px 0 0; }
+#maji-view .lx-table { font-size: 12px; }
+#maji-view .lx-table th, #maji-view .lx-table td { padding: 6px 4px; }
