@@ -1,0 +1,180 @@
+/* BTC-007 News — Christmas Day slim bar (review mock only; not on the live site)
+   Sits in normal document flow directly below .site-header and above #ticker.
+   The bar itself is never fixed/sticky, so it can never overlay the price ticker.
+   (Only the decorative snowflake groups inside the bar are absolutely positioned.) */
+
+.xmas-bar {
+  position: relative; /* children only; the bar itself stays in normal flow */
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid color-mix(in srgb, var(--sand) 22%, var(--line));
+  background:
+    linear-gradient(90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--sand) 7%, transparent) 50%,
+      transparent 100%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  animation: xmas-bar-in 420ms ease-out both;
+}
+
+.xmas-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Hairline flourishes on either side: white snow line fading into warm gold */
+.xmas-bar-inner::before,
+.xmas-bar-inner::after {
+  content: "";
+  flex: none;
+  width: 56px;
+  height: 2px;
+  border-radius: 1px;
+  opacity: 0.95;
+}
+.xmas-bar-inner::before {
+  background: linear-gradient(90deg, #ffffff, color-mix(in srgb, var(--sand) 55%, #ffffff));
+}
+.xmas-bar-inner::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sand) 55%, #ffffff), #ffffff);
+}
+
+.xmas-bar-bauble {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+  color: var(--sand);
+  filter: drop-shadow(0 0 2px rgba(255,255,255,0.9));
+}
+
+/* Static white snowflakes. The paper-coloured halo keeps the white readable on #f3eee6. */
+.xmas-bar-snow {
+  flex: none;
+  display: block;
+  color: #ffffff;
+  /* soft warm shadow gives the solid white flakes an edge on the #f3eee6 paper */
+  filter: drop-shadow(0 1px 0.7px rgba(96, 74, 48, 0.6)) drop-shadow(0 0 0.6px rgba(96, 74, 48, 0.5));
+}
+.xmas-bar-snow-lg { width: 23px; height: 23px; }
+.xmas-bar-snow-md { width: 17px; height: 17px; }
+.xmas-bar-snow-sm { width: 12px; height: 12px; }
+
+.xmas-bar-snows {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  pointer-events: none;
+}
+/* flank the centred greeting instead of sitting at the far edges */
+.xmas-bar-snows-l { right: calc(50% + 262px); }
+.xmas-bar-snows-r { left: calc(50% + 262px); flex-direction: row-reverse; }
+
+.xmas-bar-text {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--text-dim, var(--text));
+}
+
+.xmas-bar-lead {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--sand);
+  white-space: nowrap;
+}
+html[lang^="zh"] .xmas-bar-lead {
+  font-family: "Noto Serif SC", var(--font-display);
+}
+
+.xmas-bar-rest { white-space: nowrap; }
+.xmas-bar-seg { white-space: nowrap; }
+
+.xmas-bar-dot {
+  color: color-mix(in srgb, var(--sand) 70%, transparent);
+  font-size: 0.7rem;
+}
+
+@keyframes xmas-bar-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Phones: fewer, smaller snowflakes so the greeting keeps its width */
+@media (max-width: 520px) {
+  .xmas-bar { min-height: 28px; padding: 4px 10px; }
+  .xmas-bar-inner { gap: 7px; }
+  .xmas-bar-inner::before,
+  .xmas-bar-inner::after { display: none; }
+  .xmas-bar-snows { gap: 0; }
+  .xmas-bar-snows-l { left: 10px; right: auto; }
+  .xmas-bar-snows-r { right: 10px; left: auto; }
+  .xmas-bar-snow-md, .xmas-bar-snow-sm { display: none; }
+  .xmas-bar-snow-lg { width: 18px; height: 18px; }
+  .xmas-bar { min-height: 30px; }
+  .xmas-bar-bauble { width: 15px; height: 15px; }
+  .xmas-bar-text { font-size: 0.74rem; gap: 0 6px; }
+  .xmas-bar-lead { font-size: 0.84rem; }
+}
+@media (max-width: 340px) {
+  .xmas-bar { padding: 4px 6px; }
+  .xmas-bar-inner { gap: 5px; }
+  .xmas-bar-snows-l { left: 5px; }
+  .xmas-bar-snows-r { right: 5px; }
+  .xmas-bar-snow-lg { width: 14px; height: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bar { animation: none; }
+}
+
+@media (min-width: 521px) and (max-width: 900px) {
+  .xmas-bar-snows { gap: 10px; }
+  .xmas-bar-snows-l { right: auto; left: 2%; }
+  .xmas-bar-snows-r { left: auto; right: 2%; }
+}
+
+/* Narrow phones: the greeting fills the bar, so drop the side snowflakes (they would
+   collide with the bauble/text) and use a white snowdrift resting on the bar's bottom edge. */
+@media (max-width: 389px) {
+  .xmas-bar-snows { display: none; }
+  .xmas-bar {
+    background-image:
+      radial-gradient(circle at 8px 100%, #ffffff 0 5.5px, rgba(120, 98, 72, 0.28) 6px 6.6px, transparent 7.2px),
+      radial-gradient(circle at 24px 100%, #ffffff 0 4px, rgba(120, 98, 72, 0.24) 4.5px 5.1px, transparent 5.7px),
+      linear-gradient(90deg,
+        transparent 0%,
+        color-mix(in srgb, var(--sand) 7%, transparent) 50%,
+        transparent 100%);
+    background-size: 32px 100%, 32px 100%, 100% 100%;
+    background-repeat: repeat-x, repeat-x, no-repeat;
+  }
+}
+/* Small tablets: keep the three-flake groups at the outer edges only when there is room */
+@media (min-width: 521px) and (max-width: 700px) {
+  .xmas-bar-snow-md, .xmas-bar-snow-sm { display: none; }
+}
