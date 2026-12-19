@@ -18,30 +18,12 @@
       url: "https://www.binance.com/en/copy-trading/lead-details/5075281354358777856",
       pinned: true
     },
-    // After the pin, traders are listed by descending 90D lead PnL (research snapshot).
-    { key: "yunzhi", source: "binance", portfolioId: "5323669014384329216", name: "云沚",
-      url: "https://www.binance.com/en/copy-trading/lead-details/5323669014384329216" },
-    { key: "bran-brandon", source: "binance", portfolioId: "5126298543040831233", name: "Bran Brandon",
-      url: "https://www.binance.com/en/copy-trading/lead-details/5126298543040831233" },
-    { key: "jason007", source: "binance", portfolioId: "5133452281665177088", name: "踢倒丹炉Jason007",
-      url: "https://www.binance.com/en/copy-trading/lead-details/5133452281665177088" },
-    { key: "xiaoxiao-tangying", source: "binance", portfolioId: "4286775714676474369", name: "小小的躺赢",
-      url: "https://www.binance.com/en/copy-trading/lead-details/4286775714676474369" },
-    { key: "shayu", source: "binance", portfolioId: "5191019069362573825", name: "鲨鱼先生",
-      url: "https://www.binance.com/en/copy-trading/lead-details/5191019069362573825" },
-    { key: "guitu-sairun", source: "binance", portfolioId: "4635972047552772865", name: "龟兔赛跑985-稳健型",
-      url: "https://www.binance.com/en/copy-trading/lead-details/4635972047552772865" },
-    { key: "nengzoudao", source: "binance", portfolioId: "5236689487243483392", name: "能走到对岸吗_",
-      url: "https://www.binance.com/en/copy-trading/lead-details/5236689487243483392" },
-    { key: "longgomi", source: "binance", portfolioId: "4954034225308534017", name: "龙够米",
-      url: "https://www.binance.com/en/copy-trading/lead-details/4954034225308534017" },
-    { key: "zhao-xiansen", source: "binance", portfolioId: "5327204477216755200", name: "zhao先森",
-      url: "https://www.binance.com/en/copy-trading/lead-details/5327204477216755200" },
-    { key: "ziyou-zhongzai", source: "binance", portfolioId: "5304286558448176640", name: "自由终在眼前",
-      url: "https://www.binance.com/en/copy-trading/lead-details/5304286558448176640" }
+    // Other traders were removed at the owner's request: only 熬鹰资本 is shown and fetched.
   ];
 
-  const FEED_URL = "./.herenow/data/kol_feed?limit=30";
+  // Read only the 熬鹰资本 record, so the other traders' snapshots are not downloaded.
+  // Id comes from /workspace/kol-trading-poller/state.json (records.aoying).
+  const FEED_URL = "./.herenow/data/kol_feed/rec_01M8BVK6GRPJEEQ9E5WBHB27CX";
   const POLL_MS = 2000;
   const STALE_MS = 120000;
   const RATE_BACKOFF_MS = 10000;
@@ -52,8 +34,8 @@
   const STR = {
     zh: {
       stale: "数据源延迟，上次成功读取币安在 {s} 秒前", not_ready: "数据源尚未就绪",
-      title: "KOL 带单监控",
-      note: "数据来自币安合约公开带单（Binance Copy Trading）的公开接口，由本站服务器读取。置顶交易员的订单大约每 4 秒更新一次，其他交易员大约每分钟一次，网页每 2 秒刷新。通常比实际下单晚若干秒。仅供参考，不构成投资建议。",
+      title: "熬鹰资本带单",
+      note: "数据来自币安合约公开带单（Binance Copy Trading）的公开接口，由本站服务器读取。熬鹰资本的订单大约每 2 到 3 秒更新一次，网页每 2 秒刷新。通常比实际下单晚若干秒。仅供参考，不构成投资建议。",
       live: "实时", connecting: "连接中", paused: "已暂停", backoff: "被限流，{s} 秒后重试", error: "暂时取不到数据，正在重试",
       updated: "{s} 秒前更新", updated_min: "{m} 分钟前更新", never: "尚未更新",
       aum: "管理规模", balance: "带单余额", copiers: "跟单人数", share: "分润比例", full: "已满员",
@@ -65,7 +47,7 @@
       is_new: "新", times_in: "时间为 {z}", copy_status_paused: "已暂停带单",
       history_show: "查看历史记录 ({n})", history_hide: "收起",
       positions_summary: "当前持仓：{s}", positions_n: "{n} 笔", pinned: "置顶",
-      pinned_cadence: "置顶交易员·约每 4 秒更新",
+      pinned_cadence: "约每 2 到 3 秒更新",
       others_cadence: "其他交易员大约每分钟更新一次",
       perp: "永续", side_long: "做多", side_short: "做空",
       sentence_open: "以 {price} 的价格开启 {symbol} {perp} 的{side}仓位，数量为 {qty}{base}，总价值为 {value}USDT。",
@@ -76,8 +58,8 @@
     },
     en: {
       stale: "Source delayed, last read from Binance {s}s ago", not_ready: "Data source not ready yet",
-      title: "KOL trade monitor",
-      note: "Data comes from Binance Futures public copy trading pages. Our server polls the pinned trader’s orders about every 4 seconds and the others about every minute; this page refreshes every 2 seconds, so it usually lags by several seconds. For information only, not investment advice.",
+      title: "熬鹰资本 Copy Trades",
+      note: "Data comes from Binance Futures public copy trading pages. Our server polls 熬鹰资本’s orders about every 2 to 3 seconds, and this page refreshes every 2 seconds, so it usually lags by several seconds. For information only, not investment advice.",
       live: "Live", connecting: "Connecting", paused: "Paused", backoff: "Rate limited, retrying in {s}s", error: "Can’t reach the data right now, retrying",
       updated: "Updated {s}s ago", updated_min: "Updated {m} min ago", never: "Not updated yet",
       aum: "AUM", balance: "Lead balance", copiers: "Copiers", share: "Profit share", full: "Full",
@@ -89,7 +71,7 @@
       is_new: "New", times_in: "Times in {z}", copy_status_paused: "Lead paused",
       history_show: "View history ({n})", history_hide: "Hide",
       positions_summary: "Open positions: {s}", positions_n: "{n}", pinned: "Pinned",
-      pinned_cadence: "Pinned · updates every ~4s",
+      pinned_cadence: "Updates every ~2–3s",
       others_cadence: "Other traders update about every minute",
       perp: "Perpetual", side_long: "long", side_short: "short",
       sentence_open: "Opened a {side} position on {symbol} {perp} at {price}, quantity {qty} {base}, total value {value}USDT.",
@@ -100,8 +82,8 @@
     },
     ko: {
       stale: "데이터 소스 지연, 마지막 바이낸스 조회 {s}초 전", not_ready: "데이터 소스 준비 중",
-      title: "KOL 거래 모니터",
-      note: "데이터는 바이낸스 선물 공개 카피트레이딩 페이지에서 가져옵니다. 서버는 고정 트레이더의 주문을 약 4초마다, 다른 트레이더는 약 1분마다 읽고, 페이지는 2초마다 새로고침하므로 보통 실제 주문보다 수 초 늦습니다. 참고용이며 투자 조언이 아닙니다.",
+      title: "熬鹰资本 카피트레이딩",
+      note: "데이터는 바이낸스 선물 공개 카피트레이딩 페이지에서 가져옵니다. 서버는 熬鹰资本의 주문을 약 2~3초마다 읽고, 페이지는 2초마다 새로고침하므로 보통 실제 주문보다 수 초 늦습니다. 참고용이며 투자 조언이 아닙니다.",
       live: "실시간", connecting: "연결 중", paused: "일시 중지", backoff: "요청 제한, {s}초 후 재시도", error: "데이터를 가져올 수 없어 재시도 중",
       updated: "{s}초 전 업데이트", updated_min: "{m}분 전 업데이트", never: "아직 업데이트 없음",
       aum: "운용 규모", balance: "리드 잔고", copiers: "카피 인원", share: "수익 배분", full: "정원 마감",
@@ -113,7 +95,7 @@
       is_new: "신규", times_in: "시간대 {z}", copy_status_paused: "리드 일시 중지",
       history_show: "거래 기록 보기 ({n})", history_hide: "접기",
       positions_summary: "현재 포지션: {s}", positions_n: "{n}건", pinned: "고정",
-      pinned_cadence: "고정 트레이더 · 약 4초마다 업데이트",
+      pinned_cadence: "약 2~3초마다 업데이트",
       others_cadence: "다른 트레이더는 약 1분마다 업데이트됩니다",
       perp: "무기한", side_long: "롱", side_short: "숏",
       sentence_open: "{price}의 가격으로 {symbol} {perp} {side} 포지션을 열었습니다. 수량은 {qty}{base}, 총 가치는 {value}USDT입니다.",
@@ -124,8 +106,8 @@
     },
     tr: {
       stale: "Kaynak gecikmeli, Binance'ten son okuma {s} sn önce", not_ready: "Veri kaynağı henüz hazır değil",
-      title: "KOL işlem takibi",
-      note: "Veriler Binance Vadeli herkese açık kopya işlem sayfalarından gelir. Sunucumuz sabitlenen işlemcinin emirlerini yaklaşık 4 saniyede bir, diğerlerini yaklaşık her dakika okur; sayfa 2 saniyede bir yenilenir, bu yüzden genellikle birkaç saniye geride kalır. Yalnızca bilgi amaçlıdır, yatırım tavsiyesi değildir.",
+      title: "熬鹰资本 İşlemleri",
+      note: "Veriler Binance Vadeli herkese açık kopya işlem sayfalarından gelir. Sunucumuz 熬鹰资本 emirlerini yaklaşık 2-3 saniyede bir okur; sayfa 2 saniyede bir yenilenir, bu yüzden genellikle birkaç saniye geride kalır. Yalnızca bilgi amaçlıdır, yatırım tavsiyesi değildir.",
       live: "Canlı", connecting: "Bağlanıyor", paused: "Duraklatıldı", backoff: "Hız sınırı, {s} sn sonra yeniden denenecek", error: "Veriye şu an ulaşılamıyor, yeniden deneniyor",
       updated: "{s} sn önce güncellendi", updated_min: "{m} dk önce güncellendi", never: "Henüz güncellenmedi",
       aum: "Yönetilen varlık", balance: "Lider bakiyesi", copiers: "Kopyalayanlar", share: "Kâr payı", full: "Dolu",
@@ -137,7 +119,7 @@
       is_new: "Yeni", times_in: "Saatler {z}", copy_status_paused: "Liderlik duraklatıldı",
       history_show: "Geçmişi gör ({n})", history_hide: "Gizle",
       positions_summary: "Açık pozisyonlar: {s}", positions_n: "{n}", pinned: "Sabit",
-      pinned_cadence: "Sabit · yaklaşık her 4 sn güncellenir",
+      pinned_cadence: "Yaklaşık her 2-3 sn güncellenir",
       others_cadence: "Diğer işlemciler yaklaşık her dakika güncellenir",
       perp: "Perpetual", side_long: "long", side_short: "short",
       sentence_open: "{symbol} {perp} {side} pozisyonu {price} fiyatından açıldı, miktar {qty} {base}, toplam değer {value}USDT.",
@@ -148,8 +130,8 @@
     },
     ru: {
       stale: "Источник задерживается, последнее чтение Binance {s} с назад", not_ready: "Источник данных ещё не готов",
-      title: "Мониторинг сделок KOL",
-      note: "Данные взяты с публичных страниц копи-трейдинга Binance Futures. Наш сервер обновляет ордера закреплённого трейдера примерно каждые 4 секунды, остальных — примерно раз в минуту; страница обновляется каждые 2 секунды, поэтому обычно отстаёт на несколько секунд. Только для информации, не инвестиционный совет.",
+      title: "Сделки 熬鹰资本",
+      note: "Данные взяты с публичных страниц копи-трейдинга Binance Futures. Наш сервер обновляет ордера 熬鹰资本 примерно каждые 2–3 секунды; страница обновляется каждые 2 секунды, поэтому обычно отстаёт на несколько секунд. Только для информации, не инвестиционный совет.",
       live: "В эфире", connecting: "Подключение", paused: "Пауза", backoff: "Лимит запросов, повтор через {s} с", error: "Данные сейчас недоступны, повторяем",
       updated: "Обновлено {s} с назад", updated_min: "Обновлено {m} мин назад", never: "Ещё не обновлялось",
       aum: "Под управлением", balance: "Баланс лидера", copiers: "Копировщики", share: "Доля прибыли", full: "Мест нет",
@@ -161,7 +143,7 @@
       is_new: "Новое", times_in: "Время: {z}", copy_status_paused: "Ведение приостановлено",
       history_show: "История ({n})", history_hide: "Скрыть",
       positions_summary: "Открытые позиции: {s}", positions_n: "{n}", pinned: "Закреплён",
-      pinned_cadence: "Закреплён · обновление ~каждые 4 с",
+      pinned_cadence: "Обновление ~каждые 2–3 с",
       others_cadence: "Остальные трейдеры обновляются примерно раз в минуту",
       perp: "бессрочный", side_long: "лонг", side_short: "шорт",
       sentence_open: "Открыта {side} позиция по {symbol} {perp} по цене {price}, количество {qty} {base}, общая стоимость {value}USDT.",
@@ -450,6 +432,7 @@
     if (detailChanged || statsChanged) { renderHead(key); renderDetail(key); }
     if (posChanged) renderPositions(key);
     if (ordersChanged) renderOrders(key);
+    if (key === "aoying" && built) { klSyncTabs(); klDraw(); klRefresh(false); }
   }
 
   async function poll() {
@@ -469,6 +452,8 @@
     }
     let j = null;
     if (res && res.ok) { try { j = await res.json(); } catch { j = null; } }
+    // Single-record endpoint returns { record: {...} }; normalize to the list shape.
+    if (j && !Array.isArray(j.records) && j.record && typeof j.record === "object") j = { records: [j.record] };
     if (!j || !Array.isArray(j.records)) {
       feed.fails += 1;
       feed.status = "error";
@@ -766,6 +751,330 @@
     renderOrders(key);
   }
 
+  /* ---------- 开平仓 K 线 (熬鹰资本) ----------
+     Candles: CoinW futures first (CORS *), then Gate futures, then Binance futures.
+     Binance spot market data (data-api.binance.vision) is not used: ANTUSDT spot
+     returns stale 2024 candles and NVDAUSDT spot does not exist.
+     Markers come only from the real orders in the kol_feed snapshot. */
+  const KL_STRINGS = {
+    zh: { kl_title: "开平仓 K 线", kl_1d: "近1天", kl_3d: "近3天", kl_all: "全部", kl_ol: "开多", kl_os: "开空", kl_close: "平仓", kl_none: "该时段无开平仓", kl_fail: "K 线数据暂时无法加载，稍后自动重试" },
+    en: { kl_title: "Open / close on K-line", kl_1d: "1D", kl_3d: "3D", kl_all: "All", kl_ol: "Open long", kl_os: "Open short", kl_close: "Close", kl_none: "No trades in this range", kl_fail: "K-line data is unavailable right now; retrying automatically" },
+    ko: { kl_title: "진입 / 청산 K선", kl_1d: "1일", kl_3d: "3일", kl_all: "전체", kl_ol: "롱 진입", kl_os: "숏 진입", kl_close: "청산", kl_none: "해당 기간 거래 없음", kl_fail: "K선 데이터를 불러올 수 없습니다. 잠시 후 자동으로 다시 시도합니다" },
+    tr: { kl_title: "Açılış / kapanış mum grafiği", kl_1d: "1G", kl_3d: "3G", kl_all: "Tümü", kl_ol: "Long aç", kl_os: "Short aç", kl_close: "Kapat", kl_none: "Bu aralıkta işlem yok", kl_fail: "Mum verisi şu an yüklenemiyor; otomatik olarak yeniden denenecek" },
+    ru: { kl_title: "Открытия / закрытия на свечном графике", kl_1d: "1Д", kl_3d: "3Д", kl_all: "Все", kl_ol: "Открыть лонг", kl_os: "Открыть шорт", kl_close: "Закрыть", kl_none: "В этом периоде сделок нет", kl_fail: "Данные свечей сейчас недоступны; повтор автоматически" }
+  };
+  const KL_MS = 60000;
+  const KL_SOURCES = [
+    { name: "coinw",
+      url: (b) => "https://futuresapi.coinw.com/v1/markets/quotes/swap/" + b + "/candles?granularity=15&limit=1500",
+      parse: (j) => { if (!j || j.code !== 0 || !Array.isArray(j.data)) throw new Error("coinw payload"); return j.data.map((k) => ({ t: Number(k[0]), o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) })); } },
+    { name: "gate",
+      url: (b) => "https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=" + b + "_USDT&interval=15m&limit=1000",
+      parse: (j) => { if (!Array.isArray(j)) throw new Error("gate payload"); return j.map((k) => ({ t: Number(k.t) * 1000, o: Number(k.o), h: Number(k.h), l: Number(k.l), c: Number(k.c) })); } },
+    { name: "binance-fapi",
+      url: (b) => "https://fapi.binance.com/fapi/v1/klines?symbol=" + b + "USDT&interval=15m&limit=1500",
+      parse: (j) => { if (!Array.isArray(j)) throw new Error("fapi payload"); return j.map((k) => ({ t: Number(k[0]), o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) })); } }
+  ];
+  const kl = { candles: {}, source: {}, failed: {}, range: "1d", sym: null, userSym: false, timer: null, inflight: false, lastLoad: 0, marks: [] };
+  const kt = (key) => (KL_STRINGS[lang()] || KL_STRINGS.en)[key] || KL_STRINGS.en[key];
+
+  function klOrders() {
+    const s = kols.get("aoying");
+    return s && Array.isArray(s.orders) ? s.orders : [];
+  }
+  function klBase(o) {
+    const b = o && (o.baseAsset || String(o.symbol || "").replace(/USDT$|USDC$/, ""));
+    return b ? String(b).toUpperCase() : null;
+  }
+  // Symbols 熬鹰 actually traded, most recently traded first.
+  function klSymbols() {
+    const latest = new Map();
+    for (const o of klOrders()) {
+      const b = klBase(o);
+      const ts = num(o.orderTime);
+      if (!b || ts == null || num(o.avgPrice) == null) continue;
+      if (!latest.has(b) || ts > latest.get(b)) latest.set(b, ts);
+    }
+    return [...latest.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]);
+  }
+  function klCurrentSym() {
+    const syms = klSymbols();
+    if (!syms.length) return null;
+    if (!kl.sym || !syms.includes(kl.sym) || (!kl.userSym && kl.sym !== syms[0])) kl.sym = syms[0];
+    return kl.sym;
+  }
+  function klMarks(sym) {
+    const out = [];
+    for (const o of klOrders()) {
+      if (klBase(o) !== sym) continue;
+      const ts = num(o.orderTime);
+      const px = num(o.avgPrice);
+      if (ts == null || px == null || px <= 0) continue;
+      const a = actionOf(o);
+      let kind = null;
+      if (a === "open_long" || a === "buy") kind = "long";
+      else if (a === "open_short" || a === "sell") kind = "short";
+      else if (isClose(a)) kind = "close";
+      if (!kind) continue;
+      out.push({ ts, px, kind, action: a, symbol: o.symbol, qty: o.executedQty });
+    }
+    return out;
+  }
+
+  function klInjectStyle() {
+    if (document.getElementById("kol-kline-style")) return;
+    const st = document.createElement("style");
+    st.id = "kol-kline-style";
+    st.textContent = [
+      ".kol-kline{margin:6px 0 4px;padding-top:10px;border-top:1px solid #ddd3c5}",
+      ".kol-kline-bar{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap}",
+      ".kol-kline-title{margin:0;font-size:15px;font-weight:650;color:#1c1916}",
+      ".kol-kline-tools{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}",
+      ".kol-kline-tabs{display:flex;gap:8px}",
+      ".kol-kline-tabs button{background:transparent;border:0;border-bottom:1px solid transparent;color:#8a8076;font:inherit;cursor:pointer;padding:2px 2px 3px}",
+      ".kol-kline-tabs button.is-on{color:#8d3b32;border-bottom-color:#8d3b32}",
+      ".kol-kline-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 4px;font-size:12px;color:#5e564e}",
+      ".kol-kline-legend .lg-long{color:#1d6b45}.kol-kline-legend .lg-short{color:#b23c2e}",
+      ".kol-kline-canvas{width:100%;height:240px;display:block;background:transparent}",
+      "@media (max-width:767px){.kol-kline-canvas{height:200px}.kol-kline-title{font-size:14px}}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+
+  function klSectionHtml() {
+    const syms = klSymbols();
+    const cur = klCurrentSym();
+    const btn = (attr, val, label, on) => '<button type="button" ' + attr + '="' + esc(val) + '" class="' + (on ? "is-on" : "") + '">' + esc(label) + "</button>";
+    return '<section class="kol-kline" data-kol-kline>' +
+      '<div class="kol-kline-bar"><h3 class="kol-kline-title">' + esc(kt("kl_title")) + "</h3>" +
+      '<div class="kol-kline-tools">' +
+      '<div class="kol-kline-tabs" role="tablist">' + btn("data-kl-range", "1d", kt("kl_1d"), kl.range === "1d") + btn("data-kl-range", "3d", kt("kl_3d"), kl.range === "3d") + btn("data-kl-range", "all", kt("kl_all"), kl.range === "all") + "</div>" +
+      '<div class="kol-kline-tabs" role="tablist" data-kl-syms>' + syms.map((s) => btn("data-kl-sym", s, s, s === cur)).join("") + "</div>" +
+      "</div></div>" +
+      '<p class="kol-kline-legend"><span class="lg-long">▲ ' + esc(kt("kl_ol")) + '</span><span class="lg-short">▼ ' + esc(kt("kl_os")) + '</span><span>● ' + esc(kt("kl_close")) + "</span></p>" +
+      '<canvas class="kol-kline-canvas" data-kl-canvas width="900" height="240"></canvas></section>';
+  }
+
+  function klSyncTabs() {
+    const box = root();
+    if (!box) return;
+    const cur = klCurrentSym();
+    const wrap = box.querySelector("[data-kl-syms]");
+    if (wrap) {
+      const syms = klSymbols();
+      const have = [...wrap.querySelectorAll("[data-kl-sym]")].map((b) => b.getAttribute("data-kl-sym")).join(",");
+      if (have !== syms.join(",")) {
+        wrap.innerHTML = syms.map((s) => '<button type="button" data-kl-sym="' + esc(s) + '">' + esc(s) + "</button>").join("");
+      }
+      wrap.querySelectorAll("[data-kl-sym]").forEach((b) => b.classList.toggle("is-on", b.getAttribute("data-kl-sym") === cur));
+    }
+    box.querySelectorAll("[data-kl-range]").forEach((b) => b.classList.toggle("is-on", b.getAttribute("data-kl-range") === kl.range));
+  }
+
+  async function klFetchJson(url) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+    try {
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!res.ok) throw new Error("kline " + res.status);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  function klClean(list) {
+    const out = list.filter((k) => Number.isFinite(k.t) && [k.o, k.h, k.l, k.c].every((v) => Number.isFinite(v) && v > 0)).sort((a, b) => a.t - b.t);
+    if (out.length < 2) throw new Error("kline empty");
+    if (Date.now() - out[out.length - 1].t > 2 * 24 * 3600 * 1000) throw new Error("kline stale");
+    return out;
+  }
+  async function klLoad(sym) {
+    let lastErr = null;
+    for (const src of KL_SOURCES) {
+      try {
+        const list = klClean(src.parse(await klFetchJson(src.url(sym))));
+        kl.source[sym] = src.name;
+        return list;
+      } catch (err) { lastErr = err; }
+    }
+    throw lastErr || new Error("kline unavailable");
+  }
+  async function klRefresh(force) {
+    if (!active || document.hidden || kl.inflight) return;
+    const syms = klSymbols();
+    if (!syms.length) return;
+    if (!force && Date.now() - kl.lastLoad < KL_MS) return;
+    kl.inflight = true;
+    kl.lastLoad = Date.now();
+    try {
+      await Promise.all(syms.map(async (sym) => {
+        try {
+          kl.candles[sym] = await klLoad(sym);
+          kl.failed[sym] = false;
+        } catch (err) {
+          if (!(kl.candles[sym] || []).length) kl.failed[sym] = true;
+        }
+      }));
+    } finally {
+      kl.inflight = false;
+    }
+    klSyncTabs();
+    klDraw();
+  }
+
+  function klFit(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(160, Math.floor(rect.width || 900));
+    const h = Math.max(64, Math.floor(rect.height || 240));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  function klFmtPrice(v) {
+    const a = Math.abs(v);
+    return a >= 1000 ? v.toFixed(1) : a >= 10 ? v.toFixed(2) : v.toFixed(4);
+  }
+  function klWhen(ms) {
+    const p = {};
+    for (const x of new Intl.DateTimeFormat("en-US", { timeZone: tz(), month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms))) {
+      if (x.type !== "literal") p[x.type] = x.value;
+    }
+    return p.month + "-" + p.day + " " + p.hour + ":" + p.minute;
+  }
+
+  function klDraw() {
+    const box = root();
+    const canvas = box && box.querySelector("[data-kl-canvas]");
+    if (!canvas || !active) return;
+    const { ctx, w, h } = klFit(canvas);
+    ctx.clearRect(0, 0, w, h);
+    kl.marks = [];
+    const sym = klCurrentSym();
+    const msg = (text) => { ctx.fillStyle = "#8a8076"; ctx.font = "13px sans-serif"; ctx.fillText(text, 12, 24); };
+    if (!sym) { msg(t("loading")); return; }
+    let ks = kl.candles[sym] || [];
+    if (ks.length < 2) { msg(kl.failed[sym] ? kt("kl_fail") : t("loading")); canvas.dataset.klDrawn = "0"; return; }
+    const marks = klMarks(sym);
+    if (kl.range === "all") {
+      if (marks.length) {
+        const start = Math.min(...marks.map((m) => m.ts)) - 6 * 3600 * 1000;
+        const sliced = ks.filter((k) => k.t >= start);
+        if (sliced.length >= 2) ks = sliced;
+      }
+    } else {
+      const span = (kl.range === "1d" ? 1 : 3) * 24 * 3600 * 1000;
+      const cut = ks[ks.length - 1].t - span;
+      const sliced = ks.filter((k) => k.t >= cut);
+      if (sliced.length >= 2) ks = sliced;
+    }
+    const from = ks[0].t;
+    const to = ks[ks.length - 1].t + 15 * 60 * 1000;
+    const vis = marks.filter((m) => m.ts >= from && m.ts <= to);
+    const pad = { l: 58, r: 12, t: 16, b: 26 };
+    let min = Math.min(...ks.map((k) => k.l));
+    let max = Math.max(...ks.map((k) => k.h));
+    vis.forEach((m) => { min = Math.min(min, m.px); max = Math.max(max, m.px); });
+    const span = max - min || 1;
+    min -= span * 0.06;
+    max += span * 0.06;
+    const plotW = w - pad.l - pad.r;
+    const plotH = h - pad.t - pad.b;
+    const cw = plotW / ks.length;
+    const xAt = (time) => {
+      if (time <= ks[0].t) return pad.l + cw / 2;
+      if (time >= ks[ks.length - 1].t) return pad.l + (ks.length - 0.5) * cw;
+      let i = 0;
+      while (i < ks.length - 1 && ks[i + 1].t <= time) i += 1;
+      const next = ks[i + 1] ? ks[i + 1].t : ks[i].t + 15 * 60 * 1000;
+      return pad.l + (i + (time - ks[i].t) / Math.max(1, next - ks[i].t)) * cw + cw / 2;
+    };
+    const yAt = (p) => pad.t + (1 - (p - min) / (max - min)) * plotH;
+    ctx.strokeStyle = "#e6ddd0";
+    ctx.fillStyle = "#8a8076";
+    ctx.font = "11px sans-serif";
+    for (let g = 0; g <= 4; g++) {
+      const v = min + (max - min) * (g / 4);
+      const yy = yAt(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+      ctx.fillText(klFmtPrice(v), 4, yy + 3);
+    }
+    ks.forEach((k, i) => {
+      const cx = pad.l + i * cw + cw / 2;
+      const up = k.c >= k.o;
+      ctx.strokeStyle = up ? "#1d6b45" : "#b23c2e";
+      ctx.fillStyle = up ? "#1d6b45" : "#b23c2e";
+      ctx.beginPath(); ctx.moveTo(cx, yAt(k.h)); ctx.lineTo(cx, yAt(k.l)); ctx.stroke();
+      const top = yAt(Math.max(k.o, k.c));
+      const bot = yAt(Math.min(k.o, k.c));
+      const bw = Math.max(1.2, cw * 0.62);
+      ctx.fillRect(cx - bw / 2, top, bw, Math.max(1, bot - top));
+    });
+    const tri = (x, y, up, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      if (up) { ctx.moveTo(x, y - 7); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x + 5, y + 4); }
+      else { ctx.moveTo(x, y + 7); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 5, y - 4); }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#fbf8f3"; ctx.lineWidth = 1; ctx.stroke();
+    };
+    // Draw markers just off the traded price (short above, long below, close below)
+    // so they stay visible on top of same-coloured candles; a thin stem marks the exact price.
+    vis.slice().sort((a, b) => (a.kind === "close" ? 0 : 1) - (b.kind === "close" ? 0 : 1)).forEach((m) => {
+      const x = xAt(m.ts);
+      const py = yAt(m.px);
+      const y = m.kind === "short" ? py - 13 : py + 13;
+      ctx.strokeStyle = m.kind === "short" ? "#b23c2e" : m.kind === "long" ? "#1d6b45" : "#1c1916";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x, m.kind === "short" ? y + 7 : y - 7); ctx.stroke();
+      ctx.beginPath(); ctx.fillStyle = ctx.strokeStyle; ctx.arc(x, py, 1.6, 0, Math.PI * 2); ctx.fill();
+      if (m.kind === "close") {
+        ctx.beginPath(); ctx.fillStyle = "#1c1916"; ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fbf8f3"; ctx.lineWidth = 1.2; ctx.stroke();
+      } else {
+        tri(x, y, m.kind === "long", m.kind === "long" ? "#1d6b45" : "#b23c2e");
+      }
+      kl.marks.push({ symbol: m.symbol, action: m.action, kind: m.kind, price: m.px, time: m.ts, x: Math.round(x), y: Math.round(y) });
+    });
+    if (!vis.length) {
+      const label = kt("kl_none");
+      ctx.font = "12px sans-serif";
+      const tw = ctx.measureText(label).width;
+      const cx = pad.l + plotW / 2;
+      const cy = pad.t + 14;
+      ctx.fillStyle = "rgba(251, 248, 243, 0.85)";
+      ctx.fillRect(cx - tw / 2 - 8, cy - 12, tw + 16, 20);
+      ctx.fillStyle = "#8a8076";
+      ctx.textAlign = "center"; ctx.fillText(label, cx, cy + 3); ctx.textAlign = "start";
+    }
+    ctx.fillStyle = "#8a8076";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(klWhen(ks[0].t), pad.l, h - 8);
+    const endLabel = klWhen(ks[ks.length - 1].t);
+    ctx.fillText(endLabel, w - pad.r - ctx.measureText(endLabel).width, h - 8);
+    canvas.dataset.klDrawn = "1";
+    canvas.dataset.klSym = sym;
+    canvas.dataset.klRange = kl.range;
+    canvas.dataset.klSource = kl.source[sym] || "";
+    canvas.dataset.klCandles = String(ks.length);
+    canvas.dataset.klMarks = String(vis.length);
+  }
+
+  function klOnClick(e) {
+    const rb = e.target.closest("[data-kl-range]");
+    if (rb) { kl.range = rb.getAttribute("data-kl-range"); klSyncTabs(); klDraw(); return true; }
+    const sb = e.target.closest("[data-kl-sym]");
+    if (sb) { kl.sym = sb.getAttribute("data-kl-sym"); kl.userSym = true; klSyncTabs(); klDraw(); klRefresh(false); return true; }
+    return false;
+  }
+  let klResizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(klResizeTimer);
+    klResizeTimer = setTimeout(() => { if (active) klDraw(); }, 150);
+  });
+
   function build() {
     const box = root();
     if (!box) return;
@@ -780,7 +1089,6 @@
         </span>
       </div>
       <p class="kol-zone" data-kol-zone></p>
-      <p class="kol-cadence-note">${esc(t("others_cadence"))}</p>
       <div class="kol-list" data-kol-grid>
         ${visibleKols().map((c) => `<article class="kol-row${c.pinned ? " is-pinned" : ""}" data-kol-card="${esc(c.key)}">
           <div class="kol-row-main" data-kol-expand="${esc(c.key)}" role="button" tabindex="0" aria-expanded="false" aria-controls="kol-detail-${esc(c.key)}">
@@ -795,13 +1103,19 @@
           </div>
         </article>`).join("")}
       </div>
+      ${klSectionHtml()}
       <p class="kol-note">${esc(t("note"))}</p>`;
+    klInjectStyle();
     for (const c of visibleKols()) renderKol(c.key);
     renderStatus();
+    klSyncTabs();
+    klDraw();
+    klRefresh(false);
   }
 
   function onClick(e) {
     if (e.target.closest("a")) return;
+    if (klOnClick(e)) return;
     const b = e.target.closest("[data-kol-expand]");
     if (!b) return;
     const k = b.getAttribute("data-kol-expand");
@@ -833,11 +1147,15 @@
     active = on;
     if (on) {
       if (!timer) timer = setInterval(tick, 1000);
+      if (!kl.timer) kl.timer = setInterval(() => klRefresh(false), 15000);
       tick();
+      klDraw();
+      klRefresh(false);
     } else if (timer) {
       clearInterval(timer);
       timer = null;
     }
+    if (!on && kl.timer) { clearInterval(kl.timer); kl.timer = null; }
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -850,6 +1168,7 @@
     compareKols,
     visibleKols,
     setActive,
-    rerender() { if (built) build(); }
+    rerender() { if (built) build(); },
+    klineDebug() { return { sym: kl.sym, range: kl.range, source: Object.assign({}, kl.source), marks: kl.marks.slice(), symbols: klSymbols() }; }
   };
 })();
