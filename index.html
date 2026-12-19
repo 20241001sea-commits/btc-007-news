@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="./redesign.css?v=20261215paper11">
   <link rel="stylesheet" href="./liangxi.css?v=20261216f">
   <link rel="stylesheet" href="./maji.css?v=draft1">
+  <link rel="stylesheet" href="./trader-orders.css?v=20261219a">
   <link rel="stylesheet" href="./xmas-bar.css?v=20261219x1">
   <script type="application/ld+json" id="jsonld-site">
   {
@@ -696,10 +697,15 @@
           <span id="feed-today" class="feed-today" hidden></span>
         </div>
         <div id="briefing" class="briefing" hidden></div>
-        <div id="kol-view" class="kol-view" hidden aria-live="polite"></div>
+        <div id="trader-orders-view" class="to-view" hidden>
+          <div class="to-cards" data-to-cards role="tablist" aria-label="交易员开单"></div>
+          <div class="to-detail" data-to-detail>
+            <div id="kol-view" class="kol-view" hidden aria-live="polite"></div>
+            <div id="liangxi-view" class="kol-view" hidden aria-live="polite"></div>
+            <div id="maji-view" class="kol-view" hidden aria-live="polite"></div>
+          </div>
+        </div>
         <div id="trader-view" class="kol-view" hidden aria-live="polite"></div>
-        <div id="liangxi-view" class="kol-view" hidden aria-live="polite"></div>
-        <div id="maji-view" class="kol-view" hidden aria-live="polite"></div>
         <div id="feed-status" class="feed-status" hidden></div>
         <div id="feed" class="feed" aria-live="polite" aria-relevant="additions"></div>
         <div id="feed-sentinel" class="feed-sentinel" hidden>
@@ -807,7 +813,7 @@
         <li><a href="./?view=markets">行情 / Markets</a></li>
         <li><a href="./?ch=main">方程式新闻 / Headlines</a></li>
         <li><a href="./?ch=alpha">币安 Alpha / Binance Alpha</a></li>
-        <li><a href="./?ch=kol-trading">熬鹰资本 / 熬鹰资本 Copy Trades</a></li>
+        <li><a href="./?ch=trader-orders">交易员开单 / Trader Orders</a></li>
         <li><a href="./?ch=trader-leaderboard">Hype 交易员盈利TOP10 / Hype Top 10 Traders by PnL</a></li>
         <li><a href="./?ch=tradfi">财经 / TradFi</a></li>
         <li><a href="./?ch=binance">币安公告 / Binance</a></li>
@@ -970,15 +976,16 @@ That&#x27;s a much bigger opportunity than another market cycle.</span></a>
       </section>
     </div>
   </noscript>
-  <script src="./i18n.js?v=20261219a" defer></script>
+  <script src="./i18n.js?v=20261219c" defer></script>
   <script src="./ai-chat.js?v=3" defer></script>
   <script src="./briefing.js?v=20261213d" defer></script>
-  <script src="./kol.js?v=20261219b" defer></script>
+  <script src="./kol.js?v=20261219c" defer></script>
   <script src="./traders.js?v=20261209a" defer></script>
-  <script src="./liangxi.js?v=20261219b" defer></script>
-  <script src="./maji.js?v=draft1" defer></script>
+  <script src="./liangxi.js?v=20261219c" defer></script>
+  <script src="./maji.js?v=20261219c" defer></script>
+  <script src="./trader-orders.js?v=20261219a" defer></script>
   <script src="./gaea.js?v=20261213a" defer></script>
-  <script src="./app.js?v=20261216tab1" defer></script>
+  <script src="./app.js?v=20261219c" defer></script>
   <script src="./xmas-bar.js?v=20261219x1" defer></script>
   <script>
     try {

@@ -1,0 +1,282 @@
+/* BTC-007 News — 交易员开单（统一卡片切换模块） */
+body[data-trader-orders="1"] #feed,
+body[data-trader-orders="1"] #feed-status,
+body[data-trader-orders="1"] #feed-sentinel,
+body[data-trader-orders="1"] .feed-toolbar {
+  display: none !important;
+}
+
+.to-view {
+  width: 100%;
+  min-width: 0;
+}
+
+.to-view[hidden] {
+  display: none;
+}
+
+.to-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.to-card {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  background: #fbf8f3;
+  border: 1px solid #ddd3c5;
+  border-radius: 2px;
+  box-shadow: none;
+  padding: 12px 14px;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  column-gap: 5px;
+  row-gap: 7px;
+  align-items: baseline;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.to-card:hover {
+  border-color: #cbbfaf;
+}
+
+.to-card:focus-visible {
+  outline: 2px solid #8d3b32;
+  outline-offset: 1px;
+}
+
+.to-card.is-active {
+  background: #f3e4dc;
+  border: 1px solid #8d3b32;
+  border-top-width: 2px;
+  padding-top: 11px;
+}
+
+.to-id {
+  grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.to-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1c1916;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.to-plat {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8a8076;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .to-card.is-active .to-st {
+    display: none;
+  }
+}
+
+.to-meta {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #5e564e;
+  white-space: nowrap;
+}
+
+.to-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8a8076;
+  flex-shrink: 0;
+}
+
+.to-dot[data-state="live"] {
+  background: #1d6b45;
+}
+
+.to-dot[data-state="delay"] {
+  background: #b4691e;
+}
+
+.to-cur {
+  display: none;
+  font-size: 10px;
+  line-height: 1.35;
+  padding: 0 4px;
+  border-radius: 2px;
+  color: #8d3b32;
+  border: 1px solid rgba(141, 59, 50, 0.38);
+  background: rgba(141, 59, 50, 0.08);
+  font-weight: 600;
+}
+
+.to-card.is-active .to-cur {
+  display: inline-block;
+}
+
+.to-metrics {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.to-main {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: #1c1916;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.to-main.is-up {
+  color: #1d6b45;
+}
+
+.to-main.is-down {
+  color: #b23c2e;
+}
+
+.to-sub {
+  font-size: 12px;
+  line-height: 1.25;
+  color: #5e564e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.to-summary {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #5e564e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.to-detail {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #cbbfaf;
+  min-width: 0;
+}
+
+/* 省去下方重复大标题，只保留更新时间与源链接 */
+#trader-orders-view #kol-view .kol-title {
+  display: none;
+}
+
+#trader-orders-view #kol-view .kol-head {
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+#trader-orders-view #liangxi-view .lx-head h2,
+#trader-orders-view #maji-view .lx-head h2 {
+  display: none;
+}
+
+#trader-orders-view #liangxi-view .lx-head,
+#trader-orders-view #maji-view .lx-head {
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+#trader-orders-view #liangxi-view .lx-head p,
+#trader-orders-view #maji-view .lx-head p {
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .to-cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .to-card {
+    padding: 10px 12px;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    row-gap: 5px;
+    align-items: center;
+  }
+
+  .to-card.is-active {
+    padding-top: 9px;
+  }
+
+  .to-id {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  .to-metrics {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    justify-content: flex-end;
+    gap: 0;
+  }
+
+  .to-main {
+    font-size: 17px;
+  }
+
+  .to-sub {
+    display: none;
+  }
+
+  .to-meta {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .to-summary {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+
+  .to-detail {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}

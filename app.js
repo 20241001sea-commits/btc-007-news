@@ -30,10 +30,9 @@
   const LANG_LOCALE = { zh: "zh-Hans", en: "en", ko: "ko", tr: "tr", ru: "ru" };
   const OG_LOCALE = { zh: "zh_CN", en: "en_US", ko: "ko_KR", tr: "tr_TR", ru: "ru_RU" };
   const HK_TZ = "Asia/Hong_Kong";
-  const KOL_CHANNEL = "kol-trading";
+  const TRADER_ORDERS_CHANNEL = "trader-orders";
+  const LEGACY_TRADER_MAP = { "kol-trading": "aoying", "liangxi": "liangxi", "maji": "maji" };
   const TRADER_CHANNEL = "trader-leaderboard";
-  const LIANGXI_CHANNEL = "liangxi";
-  const MAJI_CHANNEL = "maji";
   const I18N = window.BITXSEA_I18N || {};
   const CHANNELS = window.BITXSEA_CHANNELS || [];
   const CHANNEL_MAP = Object.fromEntries(CHANNELS.map((c) => [c.key, c]));
@@ -299,11 +298,9 @@
     state.timeZoneSource = source || state.timeZoneSource || "browser";
     updateClock();
     if (!changed) return;
-    if (window.BTC007_KOL) window.BTC007_KOL.rerender();
+    if (window.BTC007_TRADER_ORDERS) window.BTC007_TRADER_ORDERS.rerender();
     if (window.BTC007_TRADERS) window.BTC007_TRADERS.rerender();
     if (window.BTC007_PAPER) window.BTC007_PAPER.rerender();
-    if (window.BTC007_LIANGXI) window.BTC007_LIANGXI.rerender();
-    if (window.BTC007_MAJI) window.BTC007_MAJI.rerender();
     if (state.order.length) renderFeed();
     if (state.view === "article" && state.articleCache) renderArticle(state.articleCache);
     if (state.coinDrawer) {
@@ -410,11 +407,9 @@
       if (rec) renderCoinDetail(rec, relatedNewsFor(rec.s));
     }
     if (state.view === "article" && state.articleCache) renderArticle(state.articleCache);
-    if (window.BTC007_KOL) window.BTC007_KOL.rerender();
+    if (window.BTC007_TRADER_ORDERS) window.BTC007_TRADER_ORDERS.rerender();
     if (window.BTC007_TRADERS) window.BTC007_TRADERS.rerender();
     if (window.BTC007_PAPER) window.BTC007_PAPER.rerender();
-    if (window.BTC007_LIANGXI) window.BTC007_LIANGXI.rerender();
-    if (window.BTC007_MAJI) window.BTC007_MAJI.rerender();
     updateNewChip();
     updateLivePill();
     updateClock();
@@ -682,15 +677,28 @@
     const lang = normalizeLang(u.searchParams.get("lang"));
     const id = u.searchParams.get("id");
     const view = u.searchParams.get("view");
-    const ch = u.searchParams.get("ch");
+    const rawCh = u.searchParams.get("ch");
+    const rawTrader = u.searchParams.get("trader");
     const coin = u.searchParams.get("coin");
     const q = u.searchParams.get("q");
     const hm = location.hash.match(/#\/n\/(\d+)/);
+    let ch = "all";
+    let trader = "";
+    if (rawCh && LEGACY_TRADER_MAP[rawCh]) {
+      ch = TRADER_ORDERS_CHANNEL;
+      trader = LEGACY_TRADER_MAP[rawCh];
+    } else if (rawCh === TRADER_ORDERS_CHANNEL) {
+      ch = TRADER_ORDERS_CHANNEL;
+      trader = (rawTrader === "aoying" || rawTrader === "liangxi" || rawTrader === "maji") ? rawTrader : "aoying";
+    } else if (rawCh && CHANNEL_MAP[rawCh]) {
+      ch = rawCh;
+    }
     return {
       lang,
       id: id || (hm ? hm[1] : null),
       view: view === "markets" ? "markets" : "feed",
-      ch: ch && CHANNEL_MAP[ch] ? ch : "all",
+      ch,
+      trader,
       coin: coin || "",
       q: q || ""
     };
@@ -707,6 +715,11 @@
     else sp.delete("id");
     if (state.channel && state.channel !== "all") sp.set("ch", state.channel);
     else sp.delete("ch");
+    if (state.channel === TRADER_ORDERS_CHANNEL && state.traderOrder && state.traderOrder !== "aoying") {
+      sp.set("trader", state.traderOrder);
+    } else {
+      sp.delete("trader");
+    }
     if (state.coin) sp.set("coin", state.coin);
     else sp.delete("coin");
     if (state.query) sp.set("q", state.query);
@@ -758,20 +771,12 @@
     state.newsPauseUntil = Date.now() + ms;
   }
 
-  function isKolChannel() {
-    return state.channel === KOL_CHANNEL;
+  function isTraderOrdersChannel() {
+    return state.channel === TRADER_ORDERS_CHANNEL;
   }
 
   function isTraderChannel() {
     return state.channel === TRADER_CHANNEL;
-  }
-
-  function isLiangxiChannel() {
-    return state.channel === LIANGXI_CHANNEL;
-  }
-
-  function isMajiChannel() {
-    return state.channel === MAJI_CHANNEL;
   }
 
   function isHomeBriefing() {
@@ -779,38 +784,29 @@
       && (!state.channel || state.channel === "all")
       && !state.query
       && !state.coin
-      && !isKolChannel()
-      && !isTraderChannel()
-      && !isLiangxiChannel()
-      && !isMajiChannel();
+      && !isTraderOrdersChannel()
+      && !isTraderChannel();
   }
 
   function syncKol() {
-    const on = state.view === "feed" && isKolChannel();
-    document.body.dataset.kol = on ? "1" : "";
-    const box = $("kol-view");
-    if (box) box.hidden = !on;
-    if (window.BTC007_KOL) window.BTC007_KOL.setActive(on);
+    const toOn = state.view === "feed" && isTraderOrdersChannel();
+    document.body.dataset.traderOrders = toOn ? "1" : "";
+    document.body.dataset.kol = "";
+    document.body.dataset.liangxi = "";
+    document.body.dataset.maji = "";
+    if (window.BTC007_TRADER_ORDERS) {
+      window.BTC007_TRADER_ORDERS.setActive(toOn, state.traderOrder || "aoying");
+    }
     const tOn = state.view === "feed" && isTraderChannel();
     document.body.dataset.trader = tOn ? "1" : "";
     const tBox = $("trader-view");
     if (tBox) tBox.hidden = !tOn;
     if (window.BTC007_TRADERS) window.BTC007_TRADERS.setActive(tOn);
-    const lOn = state.view === "feed" && isLiangxiChannel();
-    document.body.dataset.liangxi = lOn ? "1" : "";
-    const lBox = $("liangxi-view");
-    if (lBox) lBox.hidden = !lOn;
-    if (window.BTC007_LIANGXI) window.BTC007_LIANGXI.setActive(lOn);
-    const mOn = state.view === "feed" && isMajiChannel();
-    document.body.dataset.maji = mOn ? "1" : "";
-    const mBox = $("maji-view");
-    if (mBox) mBox.hidden = !mOn;
-    if (window.BTC007_MAJI) window.BTC007_MAJI.setActive(mOn);
   }
 
   async function pollNews() {
     if (document.hidden) return;
-    if (isKolChannel() || isTraderChannel() || isLiangxiChannel() || isMajiChannel()) return;
+    if (isTraderOrdersChannel() || isTraderChannel()) return;
     if (Date.now() < state.newsPauseUntil) return;
     try {
       const res = await fetchNewsPath(`/news?${newsParams()}`);
@@ -1030,7 +1026,7 @@
     state.hasMore = true;
     updateNewChip();
     $("feed").innerHTML = `<div class="empty"><p>${esc(t("loading"))}</p></div>`;
-    if (isKolChannel() || isTraderChannel() || isLiangxiChannel() || isMajiChannel()) return;
+    if (isTraderOrdersChannel() || isTraderChannel()) return;
     if (refetch) pollNews();
   }
 
@@ -1089,9 +1085,7 @@
       all: '<rect x="2.2" y="2.2" width="5" height="5" rx="0.9"/><rect x="8.8" y="2.2" width="5" height="5" rx="0.9"/><rect x="2.2" y="8.8" width="5" height="5" rx="0.9"/><rect x="8.8" y="8.8" width="5" height="5" rx="0.9"/>',
       main: '<rect x="3" y="2.4" width="10" height="11.2" rx="1.1"/><path d="M5.4 5.5h5.2M5.4 8h5.2M5.4 10.5h3.2"/>',
       alpha: '<path d="M8 2.2v3M8 10.8v3M2.2 8h3M10.8 8h3"/><circle cx="8" cy="8" r="1.7"/>',
-      "liangxi": '<path d="M3 12.5 6.2 8l2.4 2.2L13 4.5"/><path d="M10.2 4.5H13V7.2"/>',
-      "maji": '<circle cx="8" cy="5.4" r="2.6"/><path d="M3.2 13.2c.6-3 2.5-4.5 4.8-4.5s4.2 1.5 4.8 4.5"/><path d="M11.6 3.2 13.6 2"/>',
-      "kol-trading": '<circle cx="5.8" cy="5.2" r="2"/><path d="M2.3 13c.4-2.5 1.8-3.7 3.5-3.7s3.1 1.2 3.5 3.7"/><path d="M10.3 5.3h3.5M12.2 3.5l2.1 1.8-2.1 1.8"/>',
+      "trader-orders": '<circle cx="5.8" cy="5.2" r="2"/><path d="M2.3 13c.4-2.5 1.8-3.7 3.5-3.7s3.1 1.2 3.5 3.7"/><path d="M10.3 5.3h3.5M12.2 3.5l2.1 1.8-2.1 1.8"/>',
       "trader-leaderboard": '<path d="M5.2 2.8h5.6v3.3c0 1.85-1.25 3.1-2.8 3.1S5.2 7.95 5.2 6.1z"/><path d="M5.2 4.2H3.5V5.7c0 1 .8 1.8 2 1.8"/><path d="M10.8 4.2h1.7V5.7c0 1-.8 1.8-2 1.8"/><path d="M8 9.3v1.7M6.3 13h3.4M6.8 11h2.4"/>',
       tradfi: '<path d="M3 13h10M8 2.8L3.4 7.2h9.2L8 2.8z"/><path d="M4.3 7.2V13M11.7 7.2V13M6.6 9.3v3.7M9.4 9.3v3.7"/>',
       binance: '<path d="M3.6 7h2.6l5.2-3.1v8.2L6.2 9H3.6z"/><path d="M6.3 9.4c.45 1 .45 2.05 0 3"/>',
@@ -3016,6 +3010,7 @@
     const u = readUrl();
     if (u.lang && u.lang !== state.lang) applyLang(u.lang, true);
     state.channel = u.ch;
+    if (u.trader) state.traderOrder = u.trader;
     state.coin = u.coin;
     state.query = u.q;
     $("search-input").value = state.query;
@@ -3756,8 +3751,16 @@
     });
     measureChrome();
     startClocks();
+    window.addEventListener("btc007:trader-order-select", (ev) => {
+      const k = ev && ev.detail && ev.detail.trader;
+      if (k) {
+        state.traderOrder = k;
+        if (state.channel === TRADER_ORDERS_CHANNEL) syncUrl(true);
+      }
+    });
     const u = readUrl();
     state.channel = u.ch;
+    state.traderOrder = u.trader || "aoying";
     state.coin = u.coin;
     state.query = u.q;
     $("search-input").value = state.query;

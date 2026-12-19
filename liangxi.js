@@ -350,8 +350,8 @@
     throw lastErr || new Error("kline unavailable");
   }
 
-  async function refresh() {
-    if (inflight || !active || document.hidden) return;
+  async function refresh(force = false) {
+    if (inflight || (!active && !force) || document.hidden) return;
     inflight = true;
     try {
       const [d, hist, stat] = await Promise.all([
@@ -372,9 +372,11 @@
       updatedAt = Date.now();
       status = "ok";
       render();
+      notifySummary();
     } catch (err) {
       if (!detail) status = "fail";
       render();
+      notifySummary();
     } finally {
       inflight = false;
     }
@@ -883,9 +885,41 @@
     if (!document.hidden && active) { refresh(); refreshKlines(); }
   });
 
+  const summaryListeners = new Set();
+  function notifySummary() {
+    for (const fn of summaryListeners) {
+      try { fn(); } catch {}
+    }
+  }
+  function getSummary() {
+    const isZh = lang() === "zh";
+    const st = status === "ok" ? "live" : (status === "fail" ? "delay" : "loading");
+    const statusText = st === "live" ? t("live") : (st === "delay" ? (isZh ? "延迟" : "Delayed") : (isZh ? "连接中" : "Loading"));
+    const main = detail ? pct(detail.profitRate) : "—";
+    const mainTone = detail ? toneOf(detail.profitRate) : "";
+    const sub = detail ? `${t("amount")} ${money(detail.profitAmount)}` : "";
+    let summary = t("loading");
+    if (history.length) {
+      const r = history[0];
+      const side = r.direction === "long" ? t("long") : t("short");
+      const isLiq = /liq|强平|爆仓/i.test(String(r.closeType || r.closeBy || ""));
+      summary = isZh
+        ? `未公开持仓 · 最近${isLiq ? t("liq") : t("close")} ${r.instrument} ${side} ${money(r.netProfit)}`
+        : `Positions hidden · Last ${isLiq ? t("liq") : t("close")} ${r.instrument} ${side} ${money(r.netProfit)}`;
+    } else if (status === "fail") {
+      summary = t("fail");
+    } else if (detail) {
+      summary = isZh ? "未公开持仓 · 暂无历史记录" : "Positions hidden · No closed trades";
+    }
+    return { status: st, statusText, main, mainTone, sub, summary };
+  }
+
   window.BTC007_LIANGXI = {
     setActive,
     rerender() { if (built) render(); },
+    getSummary,
+    fetchSummary() { return refresh(true); },
+    onUpdate(fn) { if (typeof fn === "function") summaryListeners.add(fn); },
     klineSources() { return Object.assign({}, klineSource); }
   };
 })();

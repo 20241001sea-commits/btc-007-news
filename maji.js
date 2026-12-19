@@ -276,8 +276,8 @@
     return snap;
   }
 
-  async function refresh() {
-    if (inflight || !active || document.hidden) return;
+  async function refresh(force = false) {
+    if (inflight || (!active && !force) || document.hidden) return;
     inflight = true;
     try {
       const [p, s, pf, snapRes, fills] = await Promise.all([
@@ -297,9 +297,11 @@
       updatedAt = Date.now();
       status = "ok";
       render();
+      notifySummary();
     } catch (err) {
       if (!portfolio && !snap) status = "fail";
       render();
+      notifySummary();
     } finally {
       inflight = false;
     }
@@ -729,9 +731,59 @@
     if (!document.hidden && active) { refresh(); refreshKlines(); }
   });
 
+  const summaryListeners = new Set();
+  function notifySummary() {
+    for (const fn of summaryListeners) {
+      try { fn(); } catch {}
+    }
+  }
+  function getSummary() {
+    const isZh = lang() === "zh";
+    const st = status === "ok" ? "live" : (status === "fail" ? "delay" : "loading");
+    const statusText = st === "live" ? t("live") : (st === "delay" ? (isZh ? "延迟" : "Delayed") : (isZh ? "连接中" : "Loading"));
+    const ms = (perp && perp.marginSummary) || {};
+    const perpVal = num(ms.accountValue);
+    const spotUsdc = spot && Array.isArray(spot.balances)
+      ? num((spot.balances.find((b) => b.coin === "USDC") || {}).total) || 0
+      : 0;
+    const acct = perpVal == null ? null : perpVal + spotUsdc;
+    const allPnl = lastOf((portOf("allTime") || {}).pnlHistory);
+    const main = allPnl != null
+      ? (Math.abs(allPnl) >= 1e5 ? `${allPnl > 0 ? "+" : ""}${Math.round(allPnl).toLocaleString("en-US")}` : money(allPnl))
+      : "—";
+    const mainTone = toneOf(allPnl);
+    const sub = acct != null ? `${isZh ? "权益" : t("acct")} ${plain(acct)}` : "";
+    const openList = perp && Array.isArray(perp.assetPositions) ? perp.assetPositions : [];
+    const pos = positions();
+    let summary = t("loading");
+    if (openList.length) {
+      const q = openList[0].position || {};
+      const szi = num(q.szi) || 0;
+      const side = szi >= 0 ? t("long") : t("short");
+      summary = isZh
+        ? `持仓 ${openList.length} 笔 · ${q.coin} ${side} ${money(q.unrealizedPnl)}`
+        : `${openList.length} open · ${q.coin} ${side} ${money(q.unrealizedPnl)}`;
+    } else if (pos.length) {
+      const ordered = pos.slice().sort((a, b) => (b.closeT || b.openT) - (a.closeT || a.openT));
+      const p = ordered[0];
+      const side = p.side === "long" ? t("long") : t("short");
+      summary = isZh
+        ? `当前无持仓 · 最近${p.liq ? t("liq") : t("legendClose")} ${p.coin} ${side}`
+        : `No open positions · Last ${p.liq ? t("liq") : t("legendClose")} ${p.coin} ${side}`;
+    } else if (status === "fail") {
+      summary = t("fail");
+    } else if (perp || snap) {
+      summary = t("noOpen");
+    }
+    return { status: st, statusText, main, mainTone, sub, summary };
+  }
+
   window.BTC007_MAJI = {
     setActive,
     rerender() { if (built) render(); },
+    getSummary,
+    fetchSummary() { return refresh(true); },
+    onUpdate(fn) { if (typeof fn === "function") summaryListeners.add(fn); },
     state() { return { status, newerFills, symbol, range, curveRange }; }
   };
 })();

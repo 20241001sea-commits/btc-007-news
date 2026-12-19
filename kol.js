@@ -475,6 +475,7 @@
       applySnap(kols.get(d.kol), d.snap);
     }
     renderStatus();
+    notifySummary();
   }
 
   async function tick() {
@@ -1106,6 +1107,7 @@
       ${klSectionHtml()}
       <p class="kol-note">${esc(t("note"))}</p>`;
     klInjectStyle();
+    if (box.closest && box.closest("#trader-orders-view")) expanded.add("aoying");
     for (const c of visibleKols()) renderKol(c.key);
     renderStatus();
     klSyncTabs();
@@ -1163,12 +1165,86 @@
     else renderStatus();
   });
 
+  const summaryListeners = new Set();
+  function notifySummary() {
+    for (const fn of summaryListeners) {
+      try { fn(); } catch {}
+    }
+  }
+  function getSummary() {
+    const s = st("aoying");
+    const stt = s && s.stats ? s.stats : null;
+    const src = feedSrc();
+    let status = "loading";
+    let statusText = t("connecting");
+    if (feed.status === "error" || feed.status === "backoff") {
+      status = "delay";
+      statusText = lang() === "zh" ? "延迟" : "Delayed";
+    } else if (src.anyRecord && src.anyOk) {
+      const age = Date.now() - src.oldest;
+      if (age > STALE_MS) {
+        status = "delay";
+        statusText = lang() === "zh" ? "延迟" : "Delayed";
+      } else {
+        status = "live";
+        statusText = t("live");
+      }
+    }
+    const roiNum = stt ? num(stt.roi) : null;
+    const main = roiNum != null ? `${roiNum > 0 ? "+" : ""}${roiNum.toFixed(2)}%` : "—";
+    const mainTone = roiNum == null || roiNum === 0 ? "" : (roiNum > 0 ? "is-up" : "is-down");
+    const pnlNum = stt ? num(stt.pnl) : null;
+    const sub = pnlNum != null
+      ? `${t("lead_pnl")} ${pnlNum > 0 ? "+" : ""}${Math.round(pnlNum).toLocaleString("en-US")}`
+      : "";
+    let summary = t("loading");
+    if (s && s.loaded) {
+      const rows = s.positions == null ? [] : posRows(s.positions);
+      if (rows.length) {
+        const p = rows[0];
+        const amt = num(p.positionAmount != null ? p.positionAmount : p.positionAmt);
+        const ps = String(p.positionSide || "").toUpperCase();
+        const isLong = ps === "LONG" || (ps !== "SHORT" && amt > 0);
+        const sym = String(p.symbol || "").replace(/USDT$/i, "");
+        summary = lang() === "zh"
+          ? `持仓 ${rows.length} 笔 · 最新 ${sym} ${t(isLong ? "long" : "short")}`
+          : `${rows.length} open · ${sym} ${t(isLong ? "long" : "short")}`;
+      } else {
+        const hidden = s.detail && s.detail.positionShow === false;
+        const prefix = hidden
+          ? (lang() === "zh" ? "未公开持仓" : "Positions hidden")
+          : (lang() === "zh" ? "当前无持仓" : "No open positions");
+        const o = s.orders && s.orders[0];
+        if (o) {
+          const sym = String(o.symbol || "").replace(/USDT$/i, "");
+          const actText = t(actionOf(o));
+          summary = lang() === "zh"
+            ? `${prefix} · 最新 ${actText} ${sym}`
+            : `${prefix} · Latest ${actText} ${sym}`;
+        } else {
+          summary = prefix;
+        }
+      }
+    } else if (feed.status === "error") {
+      summary = t("load_failed");
+    }
+    return { status, statusText, main, mainTone, sub, summary };
+  }
+  async function fetchSummary() {
+    if (document.hidden || feed.inflight) return;
+    feed.inflight = true;
+    try { await poll(); } finally { feed.inflight = false; }
+  }
+
   window.BTC007_KOL = {
     list: KOL_LIST,
     compareKols,
     visibleKols,
     setActive,
     rerender() { if (built) build(); },
+    getSummary,
+    fetchSummary,
+    onUpdate(fn) { if (typeof fn === "function") summaryListeners.add(fn); },
     klineDebug() { return { sym: kl.sym, range: kl.range, source: Object.assign({}, kl.source), marks: kl.marks.slice(), symbols: klSymbols() }; }
   };
 })();
