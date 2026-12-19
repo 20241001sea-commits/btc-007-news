@@ -16,7 +16,7 @@
   const STR = {
     zh: {
       title: "时空穿越者凉兮",
-      sub: "币赢合约带单",
+      sub: "币赢合约",
       live: "实时",
       updated: "更新于",
       perf: "交易表现",
@@ -45,9 +45,9 @@
       lev: "杠杆",
       pair: "品种",
       side: "方向",
-      loading: "正在读取币赢带单数据…",
-      fail: "暂时无法读取币赢带单数据",
-      note: "数据来自币赢公开带单接口，约每 5 秒刷新。仅供参考，不构成投资建议。",
+      loading: "正在读取币赢数据…",
+      fail: "暂时无法读取币赢数据",
+      note: "数据来自币赢公开接口，约每 5 秒刷新。仅供参考，不构成投资建议。",
       legendOpenLong: "开多",
       legendOpenShort: "开空",
       legendClose: "平仓",

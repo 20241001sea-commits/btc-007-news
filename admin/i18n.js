@@ -3,7 +3,7 @@ const CHANNEL_LABELS = {
     all: "全部 / 首页",
     main: "方程式新闻",
     alpha: "币安 Alpha",
-    "kol-trading": "熬鹰资本带单",
+    "kol-trading": "熬鹰资本",
     "trader-leaderboard": "Hype 交易员盈利TOP10",
     "paper-leaderboard": "Paper 交易员盈利TOP10",
     tradfi: "财经",
